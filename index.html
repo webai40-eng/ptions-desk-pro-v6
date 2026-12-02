@@ -5,74 +5,117 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d20">
-<title>OPTIONS DESK PRO V9</title>
+<title>OPTIONS DESK PRO V10</title>
 <style>
 :root{
- --bg:#080d20;--panel:#121d38;--card:#0b162d;--line:#293f68;
- --text:#edf3ff;--muted:#9aacc8;--green:#20d6ad;
- --red:#ff5478;--yellow:#ffc857;--blue:#59aaff;
+ --bg:#080d20;--panel:#121d38;--card:#0b162d;
+ --line:#293f68;--text:#edf3ff;--muted:#9aacc8;
+ --green:#20d6ad;--red:#ff5478;--yellow:#ffc857;
+ --blue:#59aaff;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,"Noto Sans Thai",sans-serif}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,"Noto Sans Thai",sans-serif;
+}
 header{padding:22px 16px;border-bottom:1px solid var(--line)}
 h1{font-size:25px;margin:0 0 8px}
 h1 span{color:var(--green)}
-.sub{color:var(--muted);font-size:14px}
-main{max-width:1250px;margin:auto;padding:14px}
-.panel{background:var(--panel);border:1px solid var(--line);
- border-radius:20px;padding:16px;margin-bottom:16px}
 h2{font-size:19px;margin:0 0 14px}
 h3{font-size:15px;margin:0 0 10px}
+main{max-width:1250px;margin:auto;padding:14px}
+.panel{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:20px;padding:16px;margin-bottom:16px;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+}
+.grid3{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+}
+.card{
+ background:var(--card);border:1px solid var(--line);
+ border-radius:14px;padding:13px;min-width:0;
+}
 .muted{color:var(--muted)}
-.small{font-size:12px;color:var(--muted);line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.card{background:var(--card);border:1px solid var(--line);
- border-radius:14px;padding:13px;min-width:0}
+.small{font-size:12px;color:var(--muted);line-height:1.7}
 .big{font-size:24px;font-weight:bold;margin:8px 0}
-.green{color:var(--green)}.red{color:var(--red)}
-.yellow{color:var(--yellow)}.blue{color:var(--blue)}
-input,select,button{font:inherit;color:var(--text)}
-input,select{width:100%;background:var(--card);border:1px solid #38547d;
- border-radius:11px;padding:12px;margin-top:6px;min-width:0}
-button{background:#168c79;border:0;border-radius:11px;padding:12px 16px;
- font-weight:bold;cursor:pointer}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.yellow{color:var(--yellow)}
+.blue{color:var(--blue)}
+.badge{
+ display:inline-block;padding:7px 10px;border-radius:9px;
+ background:#263b5b;font-size:12px;overflow-wrap:anywhere;
+}
+input,select,button{
+ font:inherit;color:var(--text);
+}
+input,select{
+ width:100%;background:var(--card);
+ border:1px solid #38547d;border-radius:11px;
+ padding:12px;margin-top:6px;min-width:0;
+}
+button{
+ background:#168c79;border:0;border-radius:11px;
+ padding:12px 14px;font-weight:bold;cursor:pointer;
+}
 button.secondary{background:#263b5b}
 button.danger{background:#92334b}
+button:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.row>*{flex:1}
+.row>*{flex:1;min-width:0}
 .stat{font-size:13px;color:var(--muted)}
-.stat b{display:block;color:var(--text);font-size:18px;margin-top:5px}
-.signal{font-size:24px;font-weight:bold;margin:8px 0}
-.badge{display:inline-block;padding:5px 9px;border-radius:8px;
- background:#263b5b;font-size:12px}
+.stat b{
+ display:block;color:var(--text);
+ font-size:18px;margin-top:5px;
+}
+.signal{font-size:25px;font-weight:bold;margin:8px 0}
+.result{
+ background:var(--card);padding:15px;
+ border:1px solid var(--line);border-radius:13px;
+ margin-top:12px;line-height:1.9;overflow-wrap:anywhere;
+}
+#chart{
+ width:100%;height:420px;border:0;
+ border-radius:13px;background:#000;
+}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+td,th{
+ padding:10px 6px;border-bottom:1px solid var(--line);
+ text-align:left;white-space:nowrap;
+}
 th{color:var(--muted)}
 .scroll{overflow-x:auto}
-#chart{width:100%;height:440px;border:0;border-radius:13px;background:#000}
-.progress{height:8px;background:#263b5b;border-radius:9px;overflow:hidden}
-.progress span{display:block;height:100%;background:var(--green)}
-.result{background:var(--card);padding:15px;border:1px solid var(--line);
- border-radius:13px;margin-top:12px;line-height:1.8}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+footer{
+ text-align:center;color:var(--muted);
+ font-size:12px;padding:25px;
+}
+label{display:block;font-size:14px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 @media(min-width:760px){
  .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
  .two{grid-template-columns:1fr 1fr}
 }
 @media(max-width:420px){
- h1{font-size:21px}.panel{padding:12px}
- #chart{height:350px}.big{font-size:21px}
+ h1{font-size:21px}
+ .panel{padding:12px}
+ #chart{height:350px}
+ .big{font-size:21px}
+ .grid3{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
+
 <body>
 <header>
- <h1>OPTIONS DESK <span>PRO V9</span></h1>
- <div class="sub">SPY · QQQ · VIX | REALTIME MARKET ANALYSIS</div>
+ <h1>OPTIONS DESK <span>PRO V10</span></h1>
+ <div class="muted">SPY · QQQ · VIX | OPTIONS ANALYSIS SYSTEM</div>
  <div class="row" style="margin-top:14px">
-  <span class="badge" id="connection">ยังไม่ได้เชื่อมต่อข้อมูล</span>
+  <span class="badge" id="connection">ยังไม่ได้เชื่อมต่อ API</span>
   <span class="badge" id="updated">ยังไม่มีข้อมูลล่าสุด</span>
  </div>
 </header>
@@ -81,15 +124,36 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 
 <section class="panel">
  <h2>ตั้งค่าข้อมูลเรียลไทม์</h2>
- <div class="small">ใส่ Finnhub API Token เพื่อดึงราคาและข้อมูลแท่งเทียน</div>
- <input id="apiKey" type="password" placeholder="วาง Finnhub API Token ที่นี่">
+ <p class="small">
+ ใส่ Finnhub API Token แล้วกดทดสอบก่อนบันทึก
+ </p>
+
+ <input id="apiKey" type="password"
+ autocomplete="off" placeholder="วาง Finnhub API Token ที่นี่">
+
  <div class="row" style="margin-top:10px">
+  <button onclick="testAPI()">ทดสอบ API Key</button>
   <button onclick="saveKey()">บันทึก API Key</button>
+ </div>
+
+ <div class="row" style="margin-top:9px">
   <button class="secondary" onclick="refreshAll()">อัปเดตข้อมูล</button>
   <button class="danger" onclick="clearKey()">ลบ Key</button>
  </div>
- <p class="small">รับ API Key ได้ที่ https://finnhub.io/</p>
- <p class="small">ข้อมูลขึ้นอยู่กับสิทธิ์ API, ข้อจำกัดการเรียกข้อมูล และความล่าช้าของผู้ให้บริการ</p>
+
+ <div class="result" id="apiStatus">
+ ยังไม่ได้ทดสอบ API Key
+ </div>
+
+ <p class="small">
+ สมัครและรับ API Key ได้ที่
+ https://finnhub.io/
+ </p>
+ <p class="small">
+ หมายเหตุ: API Key ที่เก็บในเบราว์เซอร์สามารถถูกเปิดดูได้
+ หากต้องการใช้งานจริงอย่างปลอดภัย ควรใช้ Backend Proxy
+ และเก็บ Key ไว้ใน Environment Variables
+ </p>
 </section>
 
 <section class="panel">
@@ -99,21 +163,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
    <div class="muted">SPY</div>
    <div class="big" id="spyPrice">--</div>
    <div id="spyChange" class="muted">--</div>
+   <div class="small" id="spyTime"></div>
   </div>
   <div class="card">
    <div class="muted">QQQ</div>
    <div class="big" id="qqqPrice">--</div>
    <div id="qqqChange" class="muted">--</div>
+   <div class="small" id="qqqTime"></div>
   </div>
   <div class="card">
    <div class="muted">IWM</div>
    <div class="big" id="iwmPrice">--</div>
    <div id="iwmChange" class="muted">--</div>
+   <div class="small" id="iwmTime"></div>
   </div>
   <div class="card">
    <div class="muted">VIX (กรอกเอง)</div>
-   <input id="vixInput" type="number" step="0.01" placeholder="เช่น 18">
-   <div class="small">กรอกค่าล่าสุดจากแหล่งข้อมูลของคุณ</div>
+   <input id="vixInput" type="number" step="0.01"
+    placeholder="เช่น 18">
+   <div class="small">ใส่ค่า VIX ล่าสุดด้วยตนเอง</div>
   </div>
  </div>
 </section>
@@ -134,17 +202,23 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
    <option value="D">1 วัน</option>
   </select>
  </div>
+
  <iframe id="chart" title="TradingView Chart"
-  src="https://www.tradingview.com/widgetembed/?symbol=AMEX%3ASPY&interval=5&theme=dark&style=1&locale=th&toolbar_bg=%23080d20&hide_top_toolbar=false&allow_symbol_change=true"
-  allowfullscreen></iframe>
- <p class="small">กราฟจาก TradingView อาจมีความล่าช้าตามแพ็กเกจและตลาดที่ใช้งาน</p>
+ src="https://www.tradingview.com/widgetembed/?symbol=AMEX%3ASPY&interval=5&theme=dark&style=1&locale=th&hide_top_toolbar=false&allow_symbol_change=true"
+ allowfullscreen></iframe>
+
+ <p class="small">
+ กราฟ TradingView เป็นบริการแยกจาก Finnhub
+ ราคาอาจมีความล่าช้าตามแพ็กเกจและตลาด
+ </p>
 </section>
 
 <section class="panel">
  <h2>วิเคราะห์แนวโน้ม MTF</h2>
+
  <div class="row">
   <div style="flex:2">
-   <div class="muted">สินทรัพย์ที่วิเคราะห์</div>
+   <div class="muted">สินทรัพย์</div>
    <div class="big" id="analysisSymbol">SPY</div>
   </div>
   <div style="flex:2">
@@ -152,11 +226,15 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
    <div class="big" id="analysisPrice">--</div>
   </div>
  </div>
+
  <div class="card">
   <div class="muted">สัญญาณเบื้องต้น</div>
-  <div class="signal" id="mainSignal">รอข้อมูล</div>
-  <div id="signalReason" class="small">เชื่อมต่อข้อมูลก่อนเริ่มวิเคราะห์</div>
+  <div class="signal yellow" id="mainSignal">รอข้อมูล</div>
+  <div class="small" id="signalReason">
+   เชื่อมต่อ API ก่อนเริ่มวิเคราะห์
+  </div>
  </div>
+
  <div class="grid" style="margin-top:10px">
   <div class="card stat">EMA 9<b id="ema9">--</b></div>
   <div class="card stat">EMA 21<b id="ema21">--</b></div>
@@ -165,6 +243,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <div class="card stat">ATR 14<b id="atr">--</b></div>
   <div class="card stat">VIX<b id="vixDisplay">--</b></div>
  </div>
+
  <h3 style="margin-top:18px">คะแนนแนวโน้มแต่ละกรอบเวลา</h3>
  <div id="mtf" class="grid">
   <div class="card">1 นาที: --</div>
@@ -172,15 +251,29 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
   <div class="card">15 นาที: --</div>
   <div class="card">1 ชั่วโมง: --</div>
  </div>
- <div class="result" id="tradePlan">ยังไม่มีแผนการซื้อขาย</div>
- <p class="small">สัญญาณเป็นการประเมินจาก EMA และ RSI ไม่ใช่การรับประกันทิศทางราคา</p>
+
+ <div class="result" id="tradePlan">
+ ยังไม่มีแผนการซื้อขาย
+ </div>
+
+ <p class="small">
+ สัญญาณใช้ EMA และ RSI เพื่อช่วยประเมินแนวโน้ม
+ ไม่ใช่การรับประกันทิศทางราคา
+ </p>
 </section>
 
 <section class="panel">
  <h2>Watchlist</h2>
  <div class="scroll">
   <table>
-   <thead><tr><th>หุ้น</th><th>ราคา</th><th>เปลี่ยนแปลง</th><th>แนวโน้ม</th></tr></thead>
+   <thead>
+    <tr>
+     <th>หุ้น</th>
+     <th>ราคา</th>
+     <th>เปลี่ยนแปลง</th>
+     <th>แนวโน้ม</th>
+    </tr>
+   </thead>
    <tbody id="watchlist">
     <tr><td colspan="4">รอข้อมูล API</td></tr>
    </tbody>
@@ -189,10 +282,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 </section>
 
 <section class="panel">
- <div class="row">
-  <h2 style="flex:2">🏆 Top PUT / CALL</h2>
-  <span class="badge">เรียงตาม % เปลี่ยนแปลง</span>
- </div>
+ <h2>🏆 Top PUT / CALL</h2>
  <div class="grid two">
   <div class="card">
    <h3 class="red">▼ Top PUT</h3>
@@ -203,34 +293,61 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
    <div id="topCall">รอข้อมูล</div>
   </div>
  </div>
- <p class="small">จัดอันดับจากหุ้นแม่ที่ปรับตัวลงหรือขึ้นมากที่สุด ไม่ใช่ Option Flow, Open Interest หรือ Volume ของสัญญา Options จริง</p>
+ <p class="small">
+ จัดอันดับจากเปอร์เซ็นต์การเปลี่ยนแปลงของหุ้นแม่
+ ไม่ใช่ Option Flow หรือ Open Interest ของ Options จริง
+ </p>
 </section>
 
 <section class="panel">
  <h2>คำนวณกำไร / ขาดทุน Options</h2>
+
  <div class="grid two">
   <label>ประเภท
-   <select id="optType"><option value="CALL">CALL</option><option value="PUT">PUT</option></select>
+   <select id="optType">
+    <option value="CALL">CALL</option>
+    <option value="PUT">PUT</option>
+   </select>
   </label>
+
   <label>ราคาใช้สิทธิ (Strike)
-   <input id="strike" type="number" step="0.01" placeholder="เช่น 600">
+   <input id="strike" type="number" step="0.01"
+    placeholder="เช่น 600">
   </label>
+
   <label>Premium ที่ซื้อ ($)
-   <input id="premium" type="number" step="0.01" placeholder="เช่น 2.50">
+   <input id="premium" type="number" step="0.01"
+    placeholder="เช่น 2.50">
   </label>
+
   <label>จำนวนสัญญา
    <input id="contracts" type="number" value="1" min="1">
   </label>
+
   <label>ราคาหุ้นแม่ ณ วันหมดอายุ ($)
-   <input id="expiryPrice" type="number" step="0.01" placeholder="ราคาคาดการณ์">
+   <input id="expiryPrice" type="number" step="0.01"
+    placeholder="ราคาคาดการณ์">
   </label>
+
   <label>ค่าธรรมเนียมรวม ($)
    <input id="fees" type="number" value="0" step="0.01">
   </label>
  </div>
- <button style="margin-top:14px;width:100%" onclick="calculateOption()">คำนวณกำไร / ขาดทุน</button>
- <div class="result" id="optionResult">กรอกข้อมูลเพื่อคำนวณ</div>
- <p class="small">คำนวณมูลค่า Intrinsic Value ณ วันหมดอายุ โดยใช้ตัวคูณ 100 หุ้นต่อสัญญา ไม่ใช่ราคาตลาดของ Option ระหว่างวัน</p>
+
+ <button style="margin-top:14px;width:100%"
+ onclick="calculateOption()">
+ คำนวณกำไร / ขาดทุน
+ </button>
+
+ <div class="result" id="optionResult">
+ กรอกข้อมูลเพื่อคำนวณ
+ </div>
+
+ <p class="small">
+ คำนวณมูลค่า Intrinsic Value ณ วันหมดอายุ
+ ใช้ตัวคูณ 100 หุ้นต่อสัญญา
+ ไม่ใช่ราคาตลาด Options ระหว่างวัน
+ </p>
 </section>
 
 <section class="panel">
@@ -238,234 +355,742 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
  <div class="grid two">
   <div class="card">
    <h3 class="yellow">กำหนด Stop Loss</h3>
-   <p class="small">กำหนดจุดตัดขาดทุนก่อนเข้าเทรดทุกครั้ง ไม่เพิ่มความเสี่ยงเพียงเพราะราคาเคลื่อนไหวสวนทาง</p>
+   <p class="small">
+   กำหนดจุดตัดขาดทุนก่อนเข้าเทรดทุกครั้ง
+   </p>
   </div>
   <div class="card">
    <h3 class="yellow">ระวัง Theta</h3>
-   <p class="small">Options ใกล้หมดอายุอาจสูญเสียมูลค่าเวลาเร็ว โดยเฉพาะสัญญาที่หมดอายุในวันเดียวกัน</p>
+   <p class="small">
+   Options ใกล้หมดอายุอาจสูญเสียมูลค่าเวลาอย่างรวดเร็ว
+   </p>
   </div>
   <div class="card">
    <h3 class="green">แบ่งทำกำไร</h3>
-   <p class="small">พิจารณาแบ่งขายเมื่อถึงเป้าหมาย และเลื่อน Stop Loss ตามแผนที่วางไว้</p>
+   <p class="small">
+   พิจารณาแบ่งขายเมื่อถึงเป้าหมาย
+   และเลื่อน Stop Loss ตามแผน
+   </p>
   </div>
   <div class="card">
    <h3 class="red">หลีกเลี่ยงการไล่ราคา</h3>
-   <p class="small">รอแท่งเทียนยืนยันแนวรับ แนวต้าน และปริมาณซื้อขายก่อนตัดสินใจ</p>
+   <p class="small">
+   รอแท่งเทียนยืนยันแนวรับ แนวต้าน
+   และปริมาณซื้อขายก่อนตัดสินใจ
+   </p>
   </div>
  </div>
 </section>
 
 </main>
+
 <footer>
- OPTIONS DESK PRO V9 · เครื่องมือช่วยวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน
+ OPTIONS DESK PRO V10 · เครื่องมือช่วยวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน
 </footer>
 
 <script>
-const WATCH=["SPY","QQQ","IWM","DIA","NVDA","AMD","MU","TSLA","PLTR","IREN","WULF","HOOD"];
-let quotes={};
-let currentCandles=null;
-let refreshTimer=null;
+"use strict";
+
+/* ==============================
+   CONFIGURATION
+============================== */
+
+const WATCH=[
+ "SPY","QQQ","IWM","DIA","NVDA","AMD",
+ "MU","TSLA","PLTR","IREN","WULF","HOOD"
+];
+
+const STORAGE_KEY="options_v10_finnhub";
+const CACHE_KEY="options_v10_cache";
 
 const $=id=>document.getElementById(id);
-const num=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toFixed(d):"--";
-const key=()=>localStorage.getItem("options_v9_finnhub")||"";
+
+let quotes={};
+let refreshTimer=null;
+let refreshing=false;
+let lastAnalysis=null;
+
+/* ==============================
+   BASIC UTILITIES
+============================== */
+
+function num(value,d=2){
+ const n=Number(value);
+ return Number.isFinite(n)?n.toFixed(d):"--";
+}
+
+function key(){
+ return localStorage.getItem(STORAGE_KEY)||"";
+}
+
+function setStatus(message,color){
+ $("connection").textContent=message;
+ $("connection").style.color=color||"";
+}
+
+function sleep(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function saveCache(){
+ try{
+  localStorage.setItem(CACHE_KEY,JSON.stringify({
+   quotes,
+   time:Date.now()
+  }));
+ }catch(e){}
+}
+
+function loadCache(){
+ try{
+  const raw=localStorage.getItem(CACHE_KEY);
+  if(!raw)return;
+
+  const cache=JSON.parse(raw);
+  if(!cache.quotes)return;
+
+  quotes=cache.quotes;
+  renderWatchlist();
+  renderRankings();
+
+  WATCH.forEach(symbol=>{
+   if(quotes[symbol]){
+    showQuote(symbol,quotes[symbol],true);
+   }
+  });
+
+  $("updated").textContent=
+   "ข้อมูลสำรอง "+new Date(cache.time).toLocaleTimeString("th-TH");
+
+ }catch(e){}
+}
+
+/* ==============================
+   API KEY MANAGEMENT
+============================== */
 
 function saveKey(){
- const k=$("apiKey").value.trim();
- if(!k){alert("กรุณาใส่ API Key");return}
- localStorage.setItem("options_v9_finnhub",k);
- $("connection").textContent="บันทึก API Key แล้ว";
+ const token=$("apiKey").value.trim();
+
+ if(!token){
+  alert("กรุณาใส่ Finnhub API Key");
+  return;
+ }
+
+ localStorage.setItem(STORAGE_KEY,token);
+
+ $("apiStatus").textContent=
+  "บันทึก API Key แล้ว กำลังตรวจสอบการเชื่อมต่อ";
+
  refreshAll();
 }
+
 function clearKey(){
- localStorage.removeItem("options_v9_finnhub");
+ localStorage.removeItem(STORAGE_KEY);
  $("apiKey").value="";
- $("connection").textContent="ลบ API Key แล้ว";
+ $("apiStatus").textContent="ลบ API Key แล้ว";
+ setStatus("ยังไม่ได้เชื่อมต่อ API","#ffc857");
 }
-async function api(path){
- const k=key();
- if(!k)throw Error("กรุณาใส่ Finnhub API Key");
- const r=await fetch("https://finnhub.io/api/v1/"+path+
-  (path.includes("?")?"&":"?")+"token="+encodeURIComponent(k));
- if(!r.ok)throw Error("API ตอบกลับ "+r.status);
- return r.json();
+
+async function testAPI(){
+ const token=$("apiKey").value.trim()||key();
+
+ if(!token){
+  $("apiStatus").textContent="กรุณาใส่ API Key ก่อน";
+  return;
+ }
+
+ $("apiStatus").textContent="กำลังทดสอบ API Key...";
+
+ try{
+  const data=await requestAPI(
+   "quote?symbol=SPY",
+   token
+  );
+
+  if(data.c===undefined||data.c===null){
+   throw Error("API ตอบกลับ แต่ไม่มีข้อมูลราคา SPY");
+  }
+
+  $("apiStatus").innerHTML=
+   "เชื่อมต่อ Finnhub สำเร็จ<br>"+
+   "SPY: $"+num(data.c)+
+   "<br>Key สามารถเรียก Quote ได้";
+
+  $("apiStatus").style.color="var(--green)";
+
+ }catch(e){
+  $("apiStatus").textContent="ทดสอบไม่สำเร็จ: "+e.message;
+  $("apiStatus").style.color="var(--red)";
+ }
 }
+
+/* ==============================
+   HTTP REQUEST WITH TIMEOUT
+============================== */
+
+async function requestAPI(path,token=key()){
+ if(!token)throw Error("ไม่พบ API Key");
+
+ const url=new URL("https://finnhub.io/api/v1/"+path);
+ url.searchParams.set("token",token);
+
+ let lastError;
+
+ for(let attempt=0;attempt<3;attempt++){
+
+  try{
+   const controller=new AbortController();
+
+   const timeout=setTimeout(
+    ()=>controller.abort(),
+    15000
+   );
+
+   let response;
+
+   try{
+    response=await fetch(url.toString(),{
+     method:"GET",
+     cache:"no-store",
+     signal:controller.signal
+    });
+   }finally{
+    clearTimeout(timeout);
+   }
+
+   const raw=await response.text();
+
+   let data={};
+
+   try{
+    data=raw?JSON.parse(raw):{};
+   }catch(e){
+    throw Error("Finnhub ส่งข้อมูลที่อ่านไม่ได้");
+   }
+
+   if(!response.ok){
+
+    const messages={
+     400:"คำขอไม่ถูกต้อง (400)",
+     401:"API Key ไม่ถูกต้องหรือไม่ได้รับอนุญาต (401)",
+     403:"บัญชีไม่มีสิทธิ์ใช้ข้อมูลนี้ (403)",
+     404:"ไม่พบข้อมูลที่ร้องขอ (404)",
+     429:"เกินโควตา API กรุณารอสักครู่ (429)",
+     500:"Finnhub Server Error (500)",
+     503:"Finnhub ไม่พร้อมให้บริการ (503)"
+    };
+
+    const message=messages[response.status]||
+      "HTTP Error "+response.status;
+
+    const err=Error(message);
+    err.status=response.status;
+    throw err;
+   }
+
+   if(data.error){
+    throw Error(data.error);
+   }
+
+   return data;
+
+  }catch(e){
+   lastError=e;
+
+   if(e.name==="AbortError"){
+    lastError=Error("หมดเวลารอ API (Timeout)");
+   }
+
+   const status=e.status;
+
+   if(status===401||status===403||status===400){
+    throw lastError;
+   }
+
+   if(attempt<2){
+    await sleep(1000*(attempt+1));
+   }
+  }
+ }
+
+ throw lastError||Error("เชื่อมต่อ API ไม่สำเร็จ");
+}
+
+function api(path){
+ return requestAPI(path,key());
+}
+
+/* ==============================
+   QUOTES
+============================== */
+
 async function getQuote(symbol){
  return api("quote?symbol="+encodeURIComponent(symbol));
 }
-function showQuote(symbol,q){
- if(!q||!q.c)return;
+
+function showQuote(symbol,q,isOld=false){
+ if(!q||q.c===null||q.c===undefined||
+    !Number.isFinite(Number(q.c)))return false;
+
  quotes[symbol]=q;
- const p=$(symbol.toLowerCase()+"Price");
- const c=$(symbol.toLowerCase()+"Change");
- if(p)p.textContent="$"+num(q.c);
- if(c){
-  c.textContent=(q.dp>=0?"+":"")+num(q.dp)+"%";
-  c.className=q.dp>=0?"green":"red";
+
+ const lower=symbol.toLowerCase();
+
+ const price=$(lower+"Price");
+ const change=$(lower+"Change");
+ const time=$(lower+"Time");
+
+ if(price){
+  price.textContent="$"+num(q.c);
+  if(isOld)price.textContent+=" *";
  }
+
+ if(change){
+  const dp=Number(q.dp)||0;
+  change.textContent=(dp>0?"+":"")+num(dp)+"%";
+  change.className=dp>0?"green":dp<0?"red":"muted";
+ }
+
+ if(time){
+  time.textContent=isOld?"ข้อมูลสำรอง":"Finnhub Quote";
+ }
+
+ return true;
 }
+
 async function loadQuotes(){
- const results=await Promise.allSettled(WATCH.map(s=>getQuote(s)));
+ const results=await Promise.allSettled(
+  WATCH.map(symbol=>getQuote(symbol))
+ );
+
+ let success=0;
+ let failed=0;
+ let errors=[];
+
  results.forEach((r,i)=>{
-  if(r.status==="fulfilled")showQuote(WATCH[i],r.value);
+  if(r.status==="fulfilled"){
+   if(showQuote(WATCH[i],r.value)){
+    success++;
+   }else{
+    failed++;
+   }
+  }else{
+   failed++;
+   errors.push(
+    WATCH[i]+": "+r.reason.message
+   );
+  }
  });
+
  renderWatchlist();
  renderRankings();
+ saveCache();
+
+ return {success,failed,errors};
 }
+
+/* ==============================
+   TECHNICAL INDICATORS
+============================== */
+
 function ema(values,period){
- if(values.length<period)return null;
+ if(!values||values.length<period)return null;
+
  const multiplier=2/(period+1);
- let result=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
- for(let i=period;i<values.length;i++)
+
+ let result=values
+  .slice(0,period)
+  .reduce((a,b)=>a+b,0)/period;
+
+ for(let i=period;i<values.length;i++){
   result=(values[i]-result)*multiplier+result;
+ }
+
  return result;
 }
+
 function rsi(values,period=14){
- if(values.length<=period)return null;
- let gains=0,losses=0;
+ if(!values||values.length<=period)return null;
+
+ let gains=0;
+ let losses=0;
+
  for(let i=values.length-period;i<values.length;i++){
   const diff=values[i]-values[i-1];
-  if(diff>0)gains+=diff;else losses-=diff;
+
+  if(diff>0)gains+=diff;
+  else losses-=diff;
  }
+
  if(losses===0)return 100;
- return 100-(100/(1+gains/losses));
+ if(gains===0)return 0;
+
+ const avgGain=gains/period;
+ const avgLoss=losses/period;
+
+ return 100-(100/(1+avgGain/avgLoss));
 }
-function atr(candles,period=14){
- if(candles.c.length<=period)return null;
+
+function atr(c,period=14){
+ if(!c||!c.c||c.c.length<=period)return null;
+
  const trs=[];
- for(let i=1;i<candles.c.length;i++){
+
+ for(let i=1;i<c.c.length;i++){
   trs.push(Math.max(
-   candles.h[i]-candles.l[i],
-   Math.abs(candles.h[i]-candles.c[i-1]),
-   Math.abs(candles.l[i]-candles.c[i-1])
+   c.h[i]-c.l[i],
+   Math.abs(c.h[i]-c.c[i-1]),
+   Math.abs(c.l[i]-c.c[i-1])
   ));
  }
- return trs.slice(-period).reduce((a,b)=>a+b,0)/period;
+
+ return trs.slice(-period)
+  .reduce((a,b)=>a+b,0)/period;
 }
+
 function analyze(c){
  const close=c.c;
- const e9=ema(close,9),e21=ema(close,21),e50=ema(close,50);
- const rr=rsi(close),aa=atr(c);
+
+ const e9=ema(close,9);
+ const e21=ema(close,21);
+ const e50=ema(close,50);
+ const rr=rsi(close,14);
+ const aa=atr(c,14);
+
  const last=close[close.length-1];
+
  let score=0;
- if(e9&&e21)score+=e9>e21?1:-1;
- if(e21&&e50)score+=e21>e50?1:-1;
- if(last&&e9)score+=last>e9?1:-1;
+
+ if(e9!==null&&e21!==null){
+  score+=e9>e21?1:-1;
+ }
+
+ if(e21!==null&&e50!==null){
+  score+=e21>e50?1:-1;
+ }
+
+ if(e9!==null){
+  score+=last>e9?1:-1;
+ }
+
  if(rr!==null){
   if(rr>=55)score++;
   else if(rr<=45)score--;
  }
- let signal=score>=2?"CALL":score<=-2?"PUT":"WAIT";
- return {last,e9,e21,e50,rr,aa,score,signal};
+
+ const signal=
+  score>=2?"CALL":
+  score<=-2?"PUT":"WAIT";
+
+ return {
+  last,e9,e21,e50,rr,aa,score,signal
+ };
 }
+
+/* ==============================
+   CANDLES
+============================== */
+
 async function getCandles(symbol,resolution){
  const to=Math.floor(Date.now()/1000);
- const from=to-60*60*24*8;
- return api("stock/candle?symbol="+symbol+"&resolution="+resolution+
-  "&from="+from+"&to="+to);
+
+ const days={
+  "1":2,
+  "5":8,
+  "15":20,
+  "60":60
+ };
+
+ const from=to-86400*(days[resolution]||8);
+
+ return api(
+  "stock/candle?symbol="+encodeURIComponent(symbol)+
+  "&resolution="+resolution+
+  "&from="+from+
+  "&to="+to
+ );
 }
+
 function validCandles(c){
- return c&&c.s==="ok"&&c.c&&c.c.length>=50;
+ return !!(
+  c&&c.s==="ok"&&
+  Array.isArray(c.c)&&
+  Array.isArray(c.h)&&
+  Array.isArray(c.l)&&
+  c.c.length>=50
+ );
 }
+
+/* ==============================
+   MAIN ANALYSIS
+============================== */
+
 function displayAnalysis(a){
+ lastAnalysis=a;
+
  $("analysisPrice").textContent="$"+num(a.last);
+
  $("ema9").textContent=num(a.e9);
  $("ema21").textContent=num(a.e21);
  $("ema50").textContent=num(a.e50);
  $("rsi").textContent=num(a.rr);
  $("atr").textContent=num(a.aa);
- $("vixDisplay").textContent=$("vixInput").value||"--";
+
+ $("vixDisplay").textContent=
+  $("vixInput").value||"--";
+
  const signal=$("mainSignal");
+
  signal.textContent=a.signal;
- signal.className="signal "+(a.signal==="CALL"?"green":a.signal==="PUT"?"red":"yellow");
+
+ signal.className="signal "+
+  (a.signal==="CALL"?"green":
+   a.signal==="PUT"?"red":"yellow");
+
  $("signalReason").textContent=
-  "คะแนน "+a.score+" | RSI "+num(a.rr)+" | EMA9 "+num(a.e9)+" | EMA21 "+num(a.e21);
- if(a.aa){
+  "คะแนน "+a.score+
+  " | RSI "+num(a.rr)+
+  " | EMA9 "+num(a.e9)+
+  " | EMA21 "+num(a.e21);
+
+ if(a.aa!==null){
   const entry=a.last;
-  const stop=entry-a.aa*1.2;
-  const tp1=entry+a.aa*1.5;
-  const tp2=entry+a.aa*2.5;
-  const sign=a.signal==="PUT"?-1:1;
+  const direction=a.signal==="PUT"?-1:1;
+
+  const tp1=entry+direction*a.aa*1.5;
+  const tp2=entry+direction*a.aa*2.5;
+  const stop=entry-direction*a.aa*1.2;
+
   $("tradePlan").innerHTML=
-   "<b>แผนราคาอ้างอิง (หุ้นแม่)</b><br>"+
+   "<b>แผนราคาอ้างอิงหุ้นแม่</b><br>"+
    "ราคาอ้างอิง: $"+num(entry)+"<br>"+
-   "เป้าหมาย TP1: $"+num(entry+sign*a.aa*1.5)+"<br>"+
-   "เป้าหมาย TP2: $"+num(entry+sign*a.aa*2.5)+"<br>"+
-   "Stop Loss: $"+num(entry-sign*a.aa*1.2)+
-   "<br><span class='small'>คำนวณจาก ATR ไม่ใช่ระดับรับประกันผล และไม่ใช่ราคา Option</span>";
+   "TP1: $"+num(tp1)+"<br>"+
+   "TP2: $"+num(tp2)+"<br>"+
+   "Stop Loss: $"+num(stop)+
+   "<br><span class='small'>ระดับอ้างอิงจาก ATR ไม่ใช่ราคา Options และไม่รับประกันผล</span>";
  }
 }
+
+/* ==============================
+   MULTI TIMEFRAME
+============================== */
+
 async function loadMTF(symbol){
- const frames=[["1 นาที","1"],["5 นาที","5"],["15 นาที","15"],["1 ชั่วโมง","60"]];
- const results=await Promise.allSettled(frames.map(f=>getCandles(symbol,f[1])));
+ const frames=[
+  ["1 นาที","1"],
+  ["5 นาที","5"],
+  ["15 นาที","15"],
+  ["1 ชั่วโมง","60"]
+ ];
+
+ const results=await Promise.allSettled(
+  frames.map(f=>getCandles(symbol,f[1]))
+ );
+
  let html="";
+
  results.forEach((r,i)=>{
   if(r.status==="fulfilled"&&validCandles(r.value)){
    const a=analyze(r.value);
-   const cls=a.signal==="CALL"?"green":a.signal==="PUT"?"red":"yellow";
-   html+="<div class='card'><div class='muted'>"+frames[i][0]+"</div>"+
+
+   const cls=a.signal==="CALL"?"green":
+    a.signal==="PUT"?"red":"yellow";
+
+   html+="<div class='card'>"+
+    "<div class='muted'>"+frames[i][0]+"</div>"+
     "<div class='"+cls+"' style='font-size:20px;font-weight:bold;margin-top:8px'>"+
-    a.signal+"</div><div class='small'>คะแนน "+a.score+" · RSI "+num(a.rr)+"</div></div>";
+    a.signal+"</div>"+
+    "<div class='small'>คะแนน "+a.score+
+    " · RSI "+num(a.rr)+"</div></div>";
+
   }else{
-   html+="<div class='card'>"+frames[i][0]+"<br>ไม่มีข้อมูล</div>";
+   const message=r.status==="rejected"?
+    r.reason.message:"ข้อมูลไม่เพียงพอ";
+
+   html+="<div class='card'>"+
+    frames[i][0]+"<br>"+
+    "<span class='small'>"+message+"</span></div>";
   }
  });
+
  $("mtf").innerHTML=html;
 }
+
+/* ==============================
+   WATCHLIST & RANKING
+============================== */
+
 function renderWatchlist(){
  const rows=WATCH.filter(s=>quotes[s]).map(s=>{
-  const q=quotes[s],trend=q.dp>0?"CALL":q.dp<0?"PUT":"WAIT";
-  const cls=q.dp>0?"green":q.dp<0?"red":"yellow";
-  return "<tr><td><b>"+s+"</b></td><td>$"+num(q.c)+"</td>"+
-   "<td class='"+cls+"'>"+(q.dp>0?"+":"")+num(q.dp)+"%</td>"+
-   "<td class='"+cls+"'>"+trend+"</td></tr>";
+  const q=quotes[s];
+  const dp=Number(q.dp)||0;
+
+  const trend=dp>0?"CALL":dp<0?"PUT":"WAIT";
+  const cls=dp>0?"green":dp<0?"red":"yellow";
+
+  return "<tr>"+
+   "<td><b>"+s+"</b></td>"+
+   "<td>$"+num(q.c)+"</td>"+
+   "<td class='"+cls+"'>"+(dp>0?"+":"")+num(dp)+"%</td>"+
+   "<td class='"+cls+"'>"+trend+"</td>"+
+   "</tr>";
  });
- $("watchlist").innerHTML=rows.join("")||"<tr><td colspan='4'>ไม่มีข้อมูล</td></tr>";
+
+ $("watchlist").innerHTML=rows.join("")||
+  "<tr><td colspan='4'>ไม่มีข้อมูลราคา</td></tr>";
 }
+
 function renderRankings(){
- const list=WATCH.filter(s=>quotes[s]).map(s=>({s,dp:quotes[s].dp}));
- const puts=[...list].sort((a,b)=>a.dp-b.dp).filter(x=>x.dp<0).slice(0,8);
- const calls=[...list].sort((a,b)=>b.dp-a.dp).filter(x=>x.dp>0).slice(0,8);
+ const list=WATCH.filter(s=>quotes[s]).map(s=>({
+  s,
+  dp:Number(quotes[s].dp)||0
+ }));
+
+ const puts=[...list]
+  .sort((a,b)=>a.dp-b.dp)
+  .filter(x=>x.dp<0)
+  .slice(0,8);
+
+ const calls=[...list]
+  .sort((a,b)=>b.dp-a.dp)
+  .filter(x=>x.dp>0)
+  .slice(0,8);
+
  $("topPut").innerHTML=puts.map((x,i)=>
   "<div class='row' style='padding:8px 0;border-bottom:1px solid var(--line)'>"+
-  "<b>"+(i+1)+". "+x.s+"</b><span class='red'>"+num(x.dp)+"%</span></div>"
- ).join("")||"ไม่มีสัญญาณ PUT";
+  "<b>"+(i+1)+". "+x.s+"</b>"+
+  "<span class='red'>"+num(x.dp)+"%</span></div>"
+ ).join("")||"ไม่มีหุ้นปรับลง";
+
  $("topCall").innerHTML=calls.map((x,i)=>
   "<div class='row' style='padding:8px 0;border-bottom:1px solid var(--line)'>"+
-  "<b>"+(i+1)+". "+x.s+"</b><span class='green'>+"+num(x.dp)+"%</span></div>"
- ).join("")||"ไม่มีสัญญาณ CALL";
+  "<b>"+(i+1)+". "+x.s+"</b>"+
+  "<span class='green'>+"+num(x.dp)+"%</span></div>"
+ ).join("")||"ไม่มีหุ้นปรับขึ้น";
 }
+
+/* ==============================
+   MAIN REFRESH
+============================== */
+
 async function refreshAll(){
- if(!key()){ $("connection").textContent="กรุณาใส่ API Key";return}
- $("connection").textContent="กำลังดึงข้อมูล...";
+ if(refreshing)return;
+
+ if(!key()){
+  setStatus("กรุณาใส่ API Key","#ffc857");
+  return;
+ }
+
+ refreshing=true;
+ setStatus("กำลังโหลดราคา...","#ffc857");
+
  try{
-  await loadQuotes();
-  const symbol=$("symbol").value;
-  $("analysisSymbol").textContent=symbol;
-  const candle=await getCandles(symbol,"5");
-  if(validCandles(candle)){
-   currentCandles=candle;
-   displayAnalysis(analyze(candle));
+
+  // 1. โหลดราคาหุ้นแยกจาก Candles
+  const quoteResult=await loadQuotes();
+
+  if(quoteResult.success>0){
+   setStatus(
+    "โหลดราคาได้ "+quoteResult.success+"/"+WATCH.length,
+    "#20d6ad"
+   );
   }else{
-   throw Error("ไม่มีข้อมูลแท่งเทียน");
+   setStatus(
+    "โหลดราคาไม่สำเร็จ: "+
+    (quoteResult.errors[0]||"ไม่พบข้อมูล"),
+    "#ff5478"
+   );
   }
-  await loadMTF(symbol);
-  $("connection").textContent="เชื่อมต่อ API แล้ว";
-  $("updated").textContent="อัปเดต "+new Date().toLocaleTimeString("th-TH");
+
+  // 2. โหลด Candles
+  const symbol=$("symbol").value;
+
+  $("analysisSymbol").textContent=symbol;
+
+  try{
+   const candle=await getCandles(symbol,"5");
+
+   if(!validCandles(candle)){
+    throw Error(
+     candle&&candle.s?
+     "Candles status: "+candle.s:
+     "ไม่มีข้อมูลแท่งเทียนเพียงพอ"
+    );
+   }
+
+   displayAnalysis(analyze(candle));
+
+   // 3. โหลด MTF แยกต่างหาก
+   await loadMTF(symbol);
+
+   if(quoteResult.success>0){
+    setStatus(
+     "เชื่อมต่อสำเร็จ · ราคาและ Indicators",
+     "#20d6ad"
+    );
+   }
+
+  }catch(e){
+   $("mainSignal").textContent="รอข้อมูล";
+   $("mainSignal").className="signal yellow";
+   $("signalReason").textContent=e.message;
+   $("tradePlan").textContent=
+    "ไม่สามารถคำนวณ Indicators: "+e.message;
+
+   $("mtf").innerHTML=
+    "<div class='card'>Candles: "+e.message+"</div>";
+
+   if(quoteResult.success>0){
+    setStatus(
+     "โหลดราคาได้ แต่ Candles มีปัญหา",
+     "#ffc857"
+    );
+   }
+  }
+
+  $("updated").textContent=
+   "อัปเดต "+new Date().toLocaleTimeString("th-TH");
+
+  if(quoteResult.success===0&&quoteResult.failed>0){
+   $("apiStatus").textContent=
+    quoteResult.errors.slice(0,3).join(" | ");
+  }
+
  }catch(e){
-  $("connection").textContent="ข้อมูลผิดพลาด: "+e.message;
+  setStatus("ข้อผิดพลาด: "+e.message,"#ff5478");
+ }finally{
+  refreshing=false;
  }
 }
+
+/* ==============================
+   TRADINGVIEW
+============================== */
+
 function changeChart(){
  const symbol=$("symbol").value;
  const interval=$("interval").value;
- const tvSymbol=symbol==="SPY"?"AMEX%3ASPY":"NASDAQ%3AQQQ";
- $("chart").src="https://www.tradingview.com/widgetembed/?symbol="+
- tvSymbol+"&interval="+interval+
- "&theme=dark&style=1&locale=th&toolbar_bg=%23080d20&hide_top_toolbar=false&allow_symbol_change=true";
+
+ const tvSymbol=symbol==="SPY"?
+  "AMEX%3ASPY":"NASDAQ%3AQQQ";
+
+ $("chart").src=
+  "https://www.tradingview.com/widgetembed/?symbol="+
+  tvSymbol+
+  "&interval="+interval+
+  "&theme=dark&style=1&locale=th"+
+  "&hide_top_toolbar=false&allow_symbol_change=true";
+
  $("analysisSymbol").textContent=symbol;
+
  refreshAll();
 }
+
+/* ==============================
+   OPTIONS CALCULATOR
+============================== */
+
 function calculateOption(){
  const type=$("optType").value;
  const strike=Number($("strike").value);
@@ -473,34 +1098,66 @@ function calculateOption(){
  const contracts=Number($("contracts").value);
  const stock=Number($("expiryPrice").value);
  const fees=Number($("fees").value)||0;
- if(![strike,premium,contracts,stock].every(Number.isFinite)||
-  strike<=0||premium<0||contracts<=0||stock<=0){
-  $("optionResult").textContent="กรุณากรอกข้อมูลให้ถูกต้อง";
+
+ if(
+  ![strike,premium,contracts,stock,fees].every(Number.isFinite)||
+  strike<=0||premium<0||contracts<=0||stock<=0||fees<0
+ ){
+  $("optionResult").textContent=
+   "กรุณากรอกข้อมูลให้ถูกต้อง";
   return;
  }
- const intrinsic=type==="CALL"?Math.max(stock-strike,0):Math.max(strike-stock,0);
+
+ const intrinsic=type==="CALL"?
+  Math.max(stock-strike,0):
+  Math.max(strike-stock,0);
+
  const cost=premium*100*contracts;
  const value=intrinsic*100*contracts;
  const pnl=value-cost-fees;
- const be=type==="CALL"?strike+premium:strike-premium;
+
+ const breakeven=type==="CALL"?
+  strike+premium:
+  strike-premium;
+
  $("optionResult").innerHTML=
   "ประเภท: <b>"+type+"</b><br>"+
   "ต้นทุน Premium: $"+num(cost)+"<br>"+
-  "มูลค่า Intrinsic ณ วันหมดอายุ: $"+num(value)+"<br>"+
-  "จุดคุ้มทุน ณ วันหมดอายุ: $"+num(be)+"<br>"+
-  "กำไร / ขาดทุนสุทธิ: <b class='"+(pnl>=0?"green":"red")+"'>$"+
-  num(pnl)+"</b><br>"+
-  "ผลตอบแทน: "+num(cost>0?(pnl/cost)*100:0)+"%";
+  "มูลค่า Intrinsic: $"+num(value)+"<br>"+
+  "จุดคุ้มทุน: $"+num(breakeven)+"<br>"+
+  "กำไร / ขาดทุนสุทธิ: <b class='"+
+  (pnl>=0?"green":"red")+"'>$"+num(pnl)+
+  "</b><br>"+
+  "ผลตอบแทน: "+num(cost>0?pnl/cost*100:0)+"%";
 }
+
+/* ==============================
+   AUTO REFRESH
+============================== */
+
 function startAutoRefresh(){
  if(refreshTimer)clearInterval(refreshTimer);
+
  refreshTimer=setInterval(()=>{
-  if(key())refreshAll();
+  if(key()&&!document.hidden){
+   refreshAll();
+  }
  },60000);
 }
+
+/* ==============================
+   INITIALIZE
+============================== */
+
 $("apiKey").value=key();
+
+loadCache();
 startAutoRefresh();
-if(key())refreshAll();
+
+if(key()){
+ refreshAll();
+}
 </script>
+
 </body>
 </html>
