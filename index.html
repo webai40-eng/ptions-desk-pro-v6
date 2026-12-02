@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d20">
-<title>OPTIONS DESK PRO V15</title>
+<title>OPTIONS DESK PRO V16</title>
 <style>
 :root{--bg:#080d20;--panel:#14213f;--panel2:#09152e;--line:#304873;--txt:#edf3ff;--muted:#9aaccb;--green:#19d6a2;--red:#ff527e;--gold:#ffc45b;--blue:#70b7ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2c60 0,#080d20 55%);color:var(--txt);font-family:system-ui,-apple-system,sans-serif}
@@ -25,7 +25,7 @@ button{border:0;background:linear-gradient(100deg,#128b91,#159a78);font-weight:8
 </style>
 </head>
 <body>
-<header><h1>OPTIONS DESK <span>PRO V15</span></h1><div class="sub">LIVE QUOTES · API QUEUE · CACHE · MTF · GREEKS · RISK CONTROL</div></header>
+<header><h1>OPTIONS DESK <span>PRO V16</span></h1><div class="sub">LIVE QUOTES · API QUEUE · CACHE · MTF · GREEKS · RISK CONTROL</div></header>
 <main>
 <section class="panel">
 <h2>1. ตั้งค่าข้อมูลตลาด</h2>
@@ -35,14 +35,14 @@ button{border:0;background:linear-gradient(100deg,#128b91,#159a78);font-weight:8
 <div class="field"><label>Twelve Data API Key</label><input id="tdKey" type="password" autocomplete="off" placeholder="วาง Twelve Data API Key"></div>
 </div>
 <div class="grid" style="margin-top:8px">
-<div class="field"><label>สินทรัพย์หลัก</label><select id="symbol"><option>SPY</option><option>QQQ</option><option>IWM</option><option>NVDA</option><option>AMD</option><option>TSLA</option><option>PLTR</option><option>IREN</option><option>MU</option></select></div>
-<div class="field"><label>อัปเดตอัตโนมัติ</label><select id="poll"><option value="0">ปิด</option><option value="60" selected>1 นาที</option><option value="120">2 นาที</option><option value="300">5 นาที</option></select></div>
+<div class="field"><label>สินทรัพย์หลัก</label><select id="symbol"><option>SPY</option><option>QQQ</option></select></div>
+<div class="field"><label>อัปเดตอัตโนมัติ</label><select id="poll"><option value="0">ปิด</option><option value="60">1 นาที (ใช้โควตาเร็ว)</option><option value="120">2 นาที</option><option value="300" selected>5 นาที (แนะนำ Basic)</option></select></div>
 </div>
 <div class="row"><button id="save">บันทึกการตั้งค่า</button><button id="test" class="alt">ทดสอบ API</button></div>
 <div class="row"><button id="refresh" class="alt">อัปเดตข้อมูลทั้งหมด</button><button id="clear" class="danger">ลบ Keys จากเครื่องนี้</button></div>
 <div class="status" id="health">DATA HEALTH: ยังไม่ได้ตรวจสอบ</div>
 <div class="hint gold">ข้อควรทราบ: GitHub Pages เป็นเว็บไซต์สาธารณะ แม้ Key จะเก็บใน sessionStorage ก็ยังถูกตรวจสอบได้จากการใช้งานหน้าเว็บ อย่าใส่ Key สำคัญ และตรวจสอบสิทธิ์ของแพ็กเกจ API ก่อนนำข้อมูลไปแสดงบนเว็บไซต์สาธารณะ</div>
-<div class="hint">V15 จัดคิวคำขอ Twelve Data, เว้นช่วงการเรียก, เก็บ Cache 60 วินาที และพักเมื่อพบ rate limit แต่ไม่สามารถเพิ่มโควตาฟรีของผู้ให้บริการได้</div>
+<div class="hint">V16 สำหรับ Twelve Data Basic: จัดคิวคำขอ เว้นช่วงการเรียก เก็บ Cache 5 นาที และพักเมื่อพบ rate limit แต่ไม่สามารถเพิ่มโควตาของแพ็กเกจได้</div>
 </section>
 
 <section class="panel"><h2>2. Market Pulse</h2>
@@ -70,6 +70,14 @@ button{border:0;background:linear-gradient(100deg,#128b91,#159a78);font-weight:8
 </div><div class="status" id="reasonDetail">รอการวิเคราะห์</div><div class="hint">ใช้แท่งปิดแล้วเท่านั้น ตรวจ EMA 9/21/50, RSI, MACD, ATR และกรอบ 1/5/15 นาที สัญญาณเป็นเพียงตัวช่วย ไม่รับประกันกำไร</div>
 </section>
 
+<section class="panel"><h2>4B. SPY & QQQ · CALL / PUT Scanner</h2>
+<div class="grid">
+ <div class="signal wait" id="spySignal"><b>SPY · WAIT</b><div class="hint" id="spySignalInfo">รอข้อมูล 1/5/15 นาที</div></div>
+ <div class="signal wait" id="qqqSignal"><b>QQQ · WAIT</b><div class="hint" id="qqqSignalInfo">รอข้อมูล 1/5/15 นาที</div></div>
+</div>
+<div class="hint" style="margin-top:8px">คำนวณทั้ง SPY และ QQQ จากแท่งปิดแล้ว 1/5/15 นาที · ไม่ใช่ราคา Option หรือ Options Flow</div>
+</section>
+
 <section class="panel"><h2>5. Trade Plan · หุ้นแม่</h2>
 <div class="grid"><div class="box"><label>ทิศทาง</label><div class="big" id="direction">WAIT</div></div><div class="box"><label>คะแนนยืนยัน</label><div class="big" id="score">—</div></div><div class="box"><label>ราคาอ้างอิง</label><b id="refPrice">—</b></div><div class="box"><label>จุดเข้าอ้างอิง</label><b id="entry">—</b></div><div class="box"><label>Stop Loss</label><b id="stop">—</b></div><div class="box"><label>TP1 / TP2</label><b id="target">—</b></div></div>
 <div class="status" id="tradeNote">ยังไม่มีแผนเข้าเทรด</div><div class="hint">ระดับราคาเป็นของหุ้นแม่ ไม่ใช่ราคา Option จริง ต้องตรวจแนวรับ/แนวต้าน, Volume, Bid/Ask, IV และสภาพคล่องก่อนเทรด</div>
@@ -89,14 +97,15 @@ button{border:0;background:linear-gradient(100deg,#128b91,#159a78);font-weight:8
 <section class="panel"><h2>7. Watchlist Scanner</h2><div class="field"><label>หุ้นติดตาม (คั่นด้วย comma, สูงสุด 5 ตัวต่อรอบ)</label><input id="watch" value="SPY,QQQ,IWM,NVDA,AMD"></div><button id="scan" style="margin-top:8px">สแกนราคา</button><div class="grid" style="margin-top:10px"><div><b class="green">▲ หุ้นปรับขึ้น</b><div id="topCalls" class="hint">ยังไม่มีข้อมูล</div></div><div><b class="red">▼ หุ้นปรับลง</b><div id="topPuts" class="hint">ยังไม่มีข้อมูล</div></div></div><div class="hint">จัดอันดับจากเปอร์เซ็นต์การเปลี่ยนแปลงหุ้นแม่ ไม่ใช่ Options Flow หรือ Open Interest</div></section>
 
 <section class="panel"><h2>8. Data Health & Risk Rules</h2><div class="status" id="dataLog">ระบบพร้อมตรวจสอบข้อมูล</div><div class="hint">• ข้อมูลไม่ครบ/เก่า = WAIT<br>• API ไม่มีสิทธิ์ = แจ้ง Error ไม่สร้างข้อมูลจำลอง<br>• กรอบเวลาไม่ตรงกัน = WAIT<br>• ต้องตรวจ Spread, IV, Delta, Theta และสภาพคล่อง<br>• Stop Loss/Target ไม่รับประกันราคาที่ขายได้</div></section>
-<div class="hint" style="text-align:center;padding:8px 0 24px">OPTIONS DESK PRO V15 · Decision Support Only · Not Investment Advice</div>
+<div class="hint" style="text-align:center;padding:8px 0 24px">OPTIONS DESK PRO V16 · Basic REST Polling · SPY/QQQ MTF · Decision Support Only · Not Investment Advice</div>
 </main>
 <script>'use strict';
 const $=id=>document.getElementById(id),FIN='https://finnhub.io/api/v1/',TD='https://api.twelvedata.com/';
-const STORE={fh:'v15fh',td:'v15td'};
+const STORE={fh:'v15fh',td:'v15td'}; // คงชื่อเดิมเพื่อให้ Key ในแท็บเดิมใช้ต่อได้
 let timer=null,busy=false,lastQuotes={};
 let tdQueue=Promise.resolve(),tdLastCall=0,tdBlockedUntil=0;
-const TD_GAP=8200,quoteCache=new Map(),candleCache=new Map();
+const TD_GAP=7600,quoteCache=new Map(),candleCache=new Map();
+const CACHE_MS=300000; // Basic: ลดจำนวน API calls ด้วย cache 5 นาที
 function keys(){return{fh:$('fhKey').value.trim()||sessionStorage.getItem(STORE.fh)||'',td:$('tdKey').value.trim()||sessionStorage.getItem(STORE.td)||''};}
 function log(msg,ok=false){$('health').textContent='DATA HEALTH: '+msg;$('health').style.color=ok?'#19d6a2':'#ffc45b';$('dataLog').textContent=new Date().toLocaleTimeString('th-TH')+' · '+msg;}
 function errText(e){return e&&e.message?e.message:String(e);}
@@ -140,7 +149,7 @@ function tdURL(endpoint,params={}){const k=keys().td;if(!k)throw Error('ยั�
 async function finQuote(s){const q=await requestJSON(finURL('quote?symbol='+encodeURIComponent(s)),'Finnhub Quote');if(!(Number(q.c)>0))throw Error('Finnhub Quote: ไม่มีราคาของ '+s);return{q:{c:+q.c,dp:+(q.dp||0),pc:+(q.pc||0)},source:'Finnhub'};}
 async function tdQuote(s){const q=await tdRequest(tdURL('quote',{symbol:s}),'Twelve Data Quote');const price=Number(q.close||q.price);if(!(price>0))throw Error('Twelve Data Quote: '+(q.message||'ไม่พบราคาที่ถูกต้อง'));return{q:{c:price,dp:Number(q.percent_change||0),pc:Number(q.previous_close||price/(1+Number(q.percent_change||0)/100))},source:'Twelve Data'};}
 async function getQuote(s){
- const cached=quoteCache.get(s);if(cached&&Date.now()-cached.time<60000)return cached.data;
+ const cached=quoteCache.get(s);if(cached&&Date.now()-cached.time<CACHE_MS)return cached.data;
  const mode=$('provider').value,order=mode==='finnhub'?[finQuote,tdQuote]:[tdQuote,finQuote],errs=[];
  for(const fn of order){
   if(fn===finQuote&&!keys().fh)continue;if(fn===tdQuote&&!keys().td)continue;
@@ -156,14 +165,14 @@ function parseTwelveTime(str){
 }
 function mapTwelveCandles(j){
  if(!Array.isArray(j.values)||!j.values.length)throw Error(j.message||'Twelve Data: ไม่พบข้อมูลแท่งเทียน');
- const vals=j.values.slice().reverse(),c={s:'ok',t:[],o:[],h:[],l:[],c:[],v:[]};
- for(const x of vals){c.t.push(parseTwelveTime(x.datetime));c.o.push(Number(x.open));c.h.push(Number(x.high));c.l.push(Number(x.low));c.c.push(Number(x.close));c.v.push(Number(x.volume||0));}
+ const vals=j.values.map(x=>({x,t:parseTwelveTime(x.datetime)})).sort((a,b)=>a.t-b.t),c={s:'ok',t:[],o:[],h:[],l:[],c:[],v:[]};
+ for(const item of vals){const x=item.x;c.t.push(item.t);c.o.push(Number(x.open));c.h.push(Number(x.high));c.l.push(Number(x.low));c.c.push(Number(x.close));c.v.push(Number(x.volume||0));}
  if(c.c.some(x=>!Number.isFinite(x))||c.t.some(x=>!Number.isFinite(x)))throw Error('Twelve Data: OHLCV ไม่สมบูรณ์');
  return c;
 }
 async function tdCandles(s,res){
  const interval=({1:'1min',5:'5min',15:'15min'})[res];if(!interval)throw Error('ไม่รองรับกรอบเวลา '+res);
- const j=await tdRequest(tdURL('time_series',{symbol:s,interval,outputsize:120,timezone:'UTC',order:'ASC'}),'Twelve Data Candle');
+ const j=await tdRequest(tdURL('time_series',{symbol:s,interval,outputsize:120,timezone:'UTC',order:'DESC'}),'Twelve Data Candle');
  return{c:mapTwelveCandles(j),source:'Twelve Data'};
 }
 async function finCandles(s,res,minutes){
@@ -174,7 +183,7 @@ async function finCandles(s,res,minutes){
 }
 async function getCandles(s,res,minutes){
  const key=s+'_'+res,cached=candleCache.get(key);
- if(cached&&Date.now()-cached.time<60000)return cached.data;
+ if(cached&&Date.now()-cached.time<CACHE_MS)return cached.data;
  const mode=$('provider').value,order=mode==='finnhub'?[finCandles,tdCandles]:[tdCandles,finCandles],errs=[];
  for(const fn of order){
   if(fn===finCandles&&!keys().fh)continue;if(fn===tdCandles&&!keys().td)continue;
@@ -187,7 +196,7 @@ function session(){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),p=Object.fromEntries(parts.map(x=>[x.type,x.value]));
  const mins=Number(p.hour)*60+Number(p.minute),weekday=['Mon','Tue','Wed','Thu','Fri'].includes(p.weekday);let s='CLOSED';
  if(weekday){if(mins>=240&&mins<570)s='PRE-MARKET';else if(mins>=570&&mins<960)s='REGULAR';else if(mins>=960&&mins<1200)s='AFTER-HOURS';}
- $('session').textContent=s;$('clock').textContent=p.weekday+' '+p.hour+':'+p.minute+' ET';
+ $('session').textContent=s;$('clock').textContent=p.weekday+' '+p.hour+':'+p.minute+' ET';return s;
 }
 function chart(){
  const sym=$('chartSymbol').value,interval=$('interval').value;
@@ -214,7 +223,7 @@ function analyse(c,res){
  if(ix.length<55)throw Error('แท่งปิดแล้วไม่เพียงพอ ('+ix.length+'/55)');
  const t=ix.map(i=>c.t[i]),cl=ix.map(i=>c.c[i]),d={t,c:cl,h:ix.map(i=>c.h[i]),l:ix.map(i=>c.l[i]),o:ix.map(i=>c.o[i]),v:ix.map(i=>(c.v||[])[i]||0)};
  const last=cl.at(-1),e9=ema(cl,9),e21=ema(cl,21),e50=ema(cl,50),rr=calcRSI(cl),aa=calcATR(d),mm=calcMACD(cl),age=now-(t.at(-1)+step);
- if(age>step*4)throw Error('ข้อมูลเก่าเกินไป ('+Math.round(age/60)+' นาที)');
+ if(age>step*4)throw Error('แท่งเทียนล่าสุดเก่า '+Math.round(age/60)+' นาที · Basic ไม่มี Extended Hours สำหรับกรอบนี้ จึงรอช่วงตลาดปกติหรือข้อมูลแท่งใหม่');
  const bull=last>e9&&e9>e21&&e21>e50&&rr>52&&rr<75&&mm>0,bear=last<e9&&e9<e21&&e21<e50&&rr<48&&rr>25&&mm<0;
  return{side:bull?'CALL':bear?'PUT':'WAIT',last,e9,e21,e50,rsi:rr,atr:aa,macd:mm,time:t.at(-1),age};
 }
@@ -229,21 +238,37 @@ function makePlan(a,b,c,price,source){
  if(!same){waitSignal('กรอบเวลา 1/5/15 นาทีไม่ยืนยันไปทิศเดียวกัน');$('signalReason').textContent='1m: '+a.side+' · 5m: '+b.side+' · 15m: '+c.side;$('reasonDetail').textContent='ยังไม่ผ่านการยืนยันครบทั้งสามกรอบเวลา';return;}
  const side=b.side,sgn=side==='CALL'?1:-1,risk=b.atr*1.2,stop=price-sgn*risk,t1=price+sgn*risk,t2=price+sgn*risk*2;
  $('signal').className='signal '+(side==='CALL'?'call':'put');$('signalTitle').textContent=side+' · MTF CONFIRMED';$('signalReason').textContent='ข้อมูล Candle จาก '+source+' · สัญญาณหุ้นแม่ ไม่ใช่คำสั่งซื้อ Option';$('direction').textContent=side;$('direction').className='big '+(side==='CALL'?'green':'red');$('score').textContent='3 / 3';$('refPrice').textContent='$'+price.toFixed(2);$('entry').textContent='$'+price.toFixed(2);$('stop').textContent='$'+stop.toFixed(2);$('target').textContent='$'+t1.toFixed(2)+' / $'+t2.toFixed(2);$('tradeNote').textContent='ยกเลิกแผนหากแท่ง 5m ปิดกลับข้าม EMA21 หรือ MTF เปลี่ยนทิศ ระดับนี้เป็นแผนหุ้นแม่ ไม่ใช่ราคา Option';$('reasonDetail').textContent='ผ่าน EMA 9/21/50, RSI และ MACD ทั้ง 3 กรอบเวลา แต่ไม่รับประกันทิศทางราคา';
-}async function update(){
+}
+function renderDual(sym,result,price){
+ const el=$(sym.toLowerCase()+'Signal'),info=$(sym.toLowerCase()+'SignalInfo');
+ if(!result){el.className='signal wait';el.querySelector('b').textContent=sym+' · WAIT';info.textContent='ข้อมูลไม่พร้อมหรือแท่งเทียนเก่า';return;}
+ const side=result.side,cl=side==='CALL'?'call':side==='PUT'?'put':'wait';el.className='signal '+cl;el.querySelector('b').textContent=sym+' · '+side;
+ info.textContent='ราคา $'+price.toFixed(2)+' · 1m '+result.a.side+' / 5m '+result.b.side+' / 15m '+result.c.side+' · RSI 5m '+result.b.rsi.toFixed(1);
+}async function dualFor(sym){
+ const x1=await getCandles(sym,'1',240),x5=await getCandles(sym,'5',900),x15=await getCandles(sym,'15',2700);
+ const a=analyse(x1.c,'1'),b=analyse(x5.c,'5'),c=analyse(x15.c,'15');
+ const side=a.side===b.side&&b.side===c.side?a.side:'WAIT';return{side,a,b,c,source:x5.source};
+}
+async function update(){
  if(busy)return;busy=true;$('refresh').disabled=true;session();const s=$('symbol').value;$('mainLabel').textContent=s;waitSignal('กำลังโหลดข้อมูล — รอผลตรวจ Candle');
  try{
-  // เรียกทีละรายการ: ลด burst และให้คิว Twelve Data คุมอัตราการเรียก
+  // Basic: 8 requests ต่อรอบ (2 quotes + 6 candles) ไม่ดึง IWM เพื่อคุมโควตา
   const main=await getQuote(s);
   const spy=s==='SPY'?main:await getQuote('SPY');
   const qqq=s==='QQQ'?main:await getQuote('QQQ');
-  const iwm=s==='IWM'?main:await getQuote('IWM');
   lastQuotes[s]=main.q;
   $('mainPrice').textContent='$'+main.q.c.toFixed(2);$('mainChange').textContent=(main.q.dp>=0?'+':'')+main.q.dp.toFixed(2)+'% · '+main.source;$('mainChange').className='hint '+(main.q.dp>=0?'green':'red');
-  for(const [sym,obj] of [['SPY',spy],['QQQ',qqq],['IWM',iwm]]){$('q'+sym).textContent='$'+obj.q.c.toFixed(2);$('d'+sym).textContent=(obj.q.dp>=0?'+':'')+obj.q.dp.toFixed(2)+'% · '+obj.source;$('d'+sym).className='hint '+(obj.q.dp>=0?'green':'red');}
-  $('lastUpdate').textContent='Quote update: '+new Date().toLocaleString('th-TH');
-  const x1=await getCandles(s,'1',240),x5=await getCandles(s,'5',900),x15=await getCandles(s,'15',2700);
-  const a=analyse(x1.c,'1'),b=analyse(x5.c,'5'),c=analyse(x15.c,'15');makePlan(a,b,c,main.q.c,x5.source);
-  log('Quote OK ('+main.source+') · Candle OK ('+x1.source+'/'+x5.source+'/'+x15.source+')',true);
+  for(const [sym,obj] of [['SPY',spy],['QQQ',qqq]]){$('q'+sym).textContent='$'+obj.q.c.toFixed(2);$('d'+sym).textContent=(obj.q.dp>=0?'+':'')+obj.q.dp.toFixed(2)+'% · '+obj.source;$('d'+sym).className='hint '+(obj.q.dp>=0?'green':'red');}
+  $('qIWM').textContent='—';$('dIWM').textContent='ปิดการดึงเพื่อประหยัด Basic quota';
+  $('lastUpdate').textContent='Quote update (เวลารับข้อมูล): '+new Date().toLocaleString('th-TH')+' · Cache 5 นาที';
+  if(!$('spot').value)$('spot').value=main.q.c.toFixed(2);
+  // ดึง MTF ของ SPY และ QQQ ทั้งคู่ ใช้ cache ซ้ำเมื่อ symbol หลักเป็น SPY/QQQ
+  const spyData=await dualFor('SPY');renderDual('SPY',spyData,spy.q.c);
+  const qqqData=await dualFor('QQQ');renderDual('QQQ',qqqData,qqq.q.c);
+  // ส่วน Technical Analysis และ Trade Plan ใช้สินทรัพย์ที่เลือกด้านบน
+  const selected=s==='SPY'?spyData:s==='QQQ'?qqqData:await dualFor(s);
+  const a=selected.a,b=selected.b,c=selected.c;makePlan(a,b,c,main.q.c,selected.source);
+  log('Quote OK · SPY/QQQ MTF OK · Basic REST · Cache 5 นาที',true);
  }catch(e){waitSignal('ข้อมูลไม่พร้อม: '+errText(e));$('reasonDetail').textContent='ตรวจสอบ API/สิทธิ์/โควตา: '+errText(e);log(errText(e));}
  finally{busy=false;$('refresh').disabled=false;}
 }
@@ -258,7 +283,7 @@ async function test(){
  }catch(e){log('ทดสอบไม่ผ่าน: '+errText(e));}
  finally{busy=false;$('test').disabled=false;}
 }
-function startTimer(){if(timer)clearInterval(timer);const n=Number($('poll').value);if(n>0)timer=setInterval(()=>{if(!document.hidden&&!busy)update();},n*1000);}
+function startTimer(){if(timer)clearInterval(timer);const n=Number($('poll').value);if(n>0)timer=setInterval(()=>{if(!document.hidden&&!busy&&session()==='REGULAR')update();},n*1000);}
 async function scan(){
  if(busy){log('กำลังอัปเดตข้อมูลหลัก กรุณารอสักครู่');return;}
  const symbols=[...new Set($('watch').value.toUpperCase().split(',').map(x=>x.trim()).filter(x=>/^[A-Z.]{1,8}$/.test(x)))].slice(0,5);
@@ -290,7 +315,8 @@ $('test').onclick=test;$('refresh').onclick=update;
 $('clear').onclick=()=>{sessionStorage.removeItem(STORE.fh);sessionStorage.removeItem(STORE.td);$('fhKey').value='';$('tdKey').value='';quoteCache.clear();candleCache.clear();waitSignal('ลบ API Keys แล้ว');log('ลบ API Keys จาก session นี้แล้ว');};
 $('symbol').onchange=()=>{quoteCache.clear();candleCache.clear();update();};$('poll').onchange=startTimer;$('scan').onclick=scan;$('analyzeOption').onclick=optionCalc;$('chartSymbol').onchange=chart;$('interval').onchange=chart;
 $('fhKey').value=sessionStorage.getItem(STORE.fh)||'';$('tdKey').value=sessionStorage.getItem(STORE.td)||'';
-chart();session();log('พร้อมใช้งาน · เลือกแหล่งข้อมูล ใส่ Key แล้วกดทดสอบ API');
+chart();session();log('พร้อมใช้งาน · Basic แนะนำอัปเดตทุก 5 นาที · ข้อมูลนอกเวลาตลาดอาจเป็นราคาปิดล่าสุด');
+startTimer();
 if(keys().fh||keys().td)test();
 </script>
 </body>
