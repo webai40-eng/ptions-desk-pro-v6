@@ -1,383 +1,634 @@
 
-
 <!DOCTYPE html>
-
 <html lang="th">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="theme-color" content="#0b1224">
-
-<title>OPTIONS DESK PRO V6</title>
+<title>OPTIONS DESK PRO V7</title>
 
 <style>
-
-:root{--bg:#0b1224;--panel:#121d35;--panel2:#0b1529;--line:#293e61;--text:#edf3ff;--muted:#9aabc5;--green:#18b58b;--red:#ef626c;--yellow:#eabf55;--blue:#4d8df5}
-
+:root {
+  --bg:#0b1224;
+  --panel:#14213a;
+  --input:#0b162b;
+  --line:#2b4266;
+  --text:#edf3ff;
+  --muted:#9aacc6;
+  --green:#16a085;
+  --red:#e05260;
+  --yellow:#f3c34e;
+}
 *{box-sizing:border-box}
-
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-
-header{padding:22px 16px 16px;border-bottom:1px solid var(--line)}
-
-header h1{font-size:23px;margin:0 0 7px}
-
-header p{color:var(--muted);margin:0}
-
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,"Noto Sans Thai",sans-serif;
+  line-height:1.65;
+}
+header{
+  padding:25px 18px;
+  border-bottom:1px solid var(--line);
+}
+header h1{margin:0;font-size:27px}
+header h1 span{color:#55d4aa}
+header p,.muted{color:var(--muted)}
 main{max-width:1050px;margin:auto;padding:15px}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:16px}
-
-h2{font-size:20px;margin:0 0 16px}
-
-h3{font-size:17px;margin:0 0 12px}
-
-.muted{color:var(--muted);font-size:14px;line-height:1.6}
-
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-
-.metric{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:14px;min-width:0}
-
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:20px;
+  margin-bottom:20px;
+}
+h2{font-size:21px;margin:0 0 14px}
+h3{font-size:17px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.metric{
+  background:var(--input);
+  border:1px solid var(--line);
+  padding:14px;
+  border-radius:16px;
+  min-width:0;
+}
+.metric strong{display:block;font-size:19px}
 .metric small{color:var(--muted)}
-
-.metric strong{display:block;font-size:20px;margin-top:10px;overflow-wrap:anywhere}
-
-label{display:block;color:var(--muted);font-size:14px;margin-bottom:7px}
-
-input,select{width:100%;padding:13px;background:var(--panel2);color:var(--text);border:1px solid #385276;border-radius:13px;font-size:16px;min-width:0}
-
-button{padding:13px 17px;background:var(--blue);color:white;border:0;border-radius:13px;font-size:15px;font-weight:bold;cursor:pointer}
-
-button.secondary{background:#243956}
-
-button.green{background:#14866f}
-
-button.red{background:#a83f50}
-
-.field{margin-bottom:13px}
-
-.chart{height:480px;border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#000}
-
-.chart iframe{width:100%;height:100%;border:0}
-
-.result{padding:18px;border-radius:15px;background:var(--panel2);border:1px solid var(--line);line-height:1.7}
-
-.signal{font-size:28px;font-weight:bold}
-
-.greenText{color:var(--green)}.redText{color:var(--red)}.yellowText{color:var(--yellow)}
-
-footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
-
-@media(max-width:600px){.metrics{grid-template-columns:1fr 1fr}.chart{height:390px}.grid{gap:9px}.card{padding:15px}}
-
+.field{margin-bottom:14px;min-width:0}
+label{
+  display:block;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+input,select{
+  width:100%;
+  padding:14px;
+  color:var(--text);
+  background:var(--input);
+  border:1px solid #385579;
+  border-radius:13px;
+  font-size:16px;
+}
+button{
+  border:0;
+  border-radius:13px;
+  padding:14px 18px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  color:white;
+  background:var(--green);
+}
+button.secondary{background:#263b5a}
+button:active{opacity:.8}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.row button{flex:1}
+.chart{
+  width:100%;
+  height:500px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:#000;
+}
+#tvchart{
+  width:100%;
+  height:100%;
+}
+.result{
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:var(--input);
+  margin-top:15px;
+  overflow-wrap:anywhere;
+}
+.signal{
+  font-size:30px;
+  font-weight:bold;
+}
+.greenText{color:#35d6a0}
+.redText{color:#ff6975}
+.yellowText{color:var(--yellow)}
+footer{
+  text-align:center;
+  padding:25px;
+  color:var(--muted);
+}
+@media(max-width:600px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .grid{grid-template-columns:1fr 1fr}
+  .card{padding:15px}
+  .chart{height:420px}
+  header h1{font-size:23px}
+}
 </style>
-
 </head>
 
 <body>
 
 <header>
-
-<h1>OPTIONS DESK <span style="color:#55d4aa">PRO V6</span></h1>
-
-<p>SPY · QQQ · VIX | เครื่องมือวิเคราะห์และคำนวณ Options</p>
-
+  <h1>OPTIONS DESK <span>PRO V7</span></h1>
+  <p>SPY · QQQ · VIX | เครื่องมือวิเคราะห์และคำนวณ Options</p>
 </header>
 
 <main>
 
+<!-- MARKET OVERVIEW -->
 <section class="card">
+  <h2>ภาพรวมตลาด</h2>
+  <p class="muted">เลือกดูกราฟราคาตลาดแบบเรียลไทม์จาก TradingView</p>
 
-<h2>ภาพรวมตลาด</h2>
+  <div class="metrics">
+    <div class="metric">
+      <small>SPY</small>
+      <strong>ดูราคาในกราฟ</strong>
+      <small>NYSE Arca</small>
+    </div>
+    <div class="metric">
+      <small>QQQ</small>
+      <strong>ดูราคาในกราฟ</strong>
+      <small>NASDAQ</small>
+    </div>
+    <div class="metric">
+      <small>VIX</small>
+      <strong>ดูค่าในกราฟ</strong>
+      <small>CBOE</small>
+    </div>
+  </div>
 
-<p class="muted">กราฟจาก TradingView ต้องเชื่อมต่ออินเทอร์เน็ต</p>
-
-<div class="metrics">
-
-<div class="metric"><small>SPY</small><strong id="spyPrice">ดูราคาในกราฟ</strong><small>NYSE Arca</small></div>
-
-<div class="metric"><small>QQQ</small><strong id="qqqPrice">ดูราคาในกราฟ</strong><small>NASDAQ</small></div>
-
-<div class="metric"><small>VIX</small><strong id="vixPrice">ดูค่าในกราฟ</strong><small>CBOE</small></div>
-
-</div>
-
-<p class="muted">หมายเหตุ: ราคาในช่องนี้ไม่ได้ดึงข้อมูลอัตโนมัติ ให้ดูราคาล่าสุดจากกราฟหรือกรอกค่าด้วยตนเอง</p>
-
+  <p class="muted">
+    หมายเหตุ: ราคาจะดูจากกราฟ TradingView
+    ไม่ได้ดึงราคาเข้าระบบคำนวณอัตโนมัติ
+  </p>
 </section>
 
+<!-- MAIN CHART -->
 <section class="card">
+  <h2>กราฟหลัก</h2>
 
-<div class="row" style="justify-content:space-between">
+  <div class="grid">
+    <div class="field">
+      <label>สินทรัพย์</label>
+      <select id="symbol" onchange="loadChart()">
+        <option value="AMEX:SPY">SPY</option>
+        <option value="NASDAQ:QQQ">QQQ</option>
+        <option value="CBOE:VIX">VIX</option>
+      </select>
+    </div>
 
-<h2>กราฟหลัก</h2>
+    <div class="field">
+      <label>กรอบเวลา</label>
+      <select id="interval" onchange="loadChart()">
+        <option value="1">1 นาที</option>
+        <option value="5" selected>5 นาที</option>
+        <option value="15">15 นาที</option>
+        <option value="30">30 นาที</option>
+        <option value="60">1 ชั่วโมง</option>
+        <option value="D">1 วัน</option>
+      </select>
+    </div>
+  </div>
 
-<div class="row">
+  <div class="chart">
+    <div id="tvchart"></div>
+  </div>
 
-<select id="symbol" style="width:auto" onchange="loadChart()">
-
-<option value="AMEX:SPY">SPY</option>
-
-<option value="NASDAQ:QQQ">QQQ</option>
-
-<option value="CBOE:VIX">VIX</option>
-
-</select>
-
-<select id="interval" style="width:auto" onchange="loadChart()">
-
-<option value="1">1 นาที</option>
-
-<option value="5" selected>5 นาที</option>
-
-<option value="15">15 นาที</option>
-
-<option value="30">30 นาที</option>
-
-<option value="60">1 ชั่วโมง</option>
-
-<option value="D">1 วัน</option>
-
-</select>
-
-</div>
-
-</div>
-
-<div class="chart"><iframe id="tvchart" title="TradingView chart" allowfullscreen></iframe></div>
-
-<p class="muted">หากกราฟไม่แสดง ให้ตรวจสอบอินเทอร์เน็ต หรือเปิดเว็บไซต์ผ่านเบราว์เซอร์ที่อนุญาตเนื้อหาภายนอก</p>
-
+  <p class="muted" id="chartStatus">
+    กำลังเชื่อมต่อกราฟ TradingView...
+  </p>
 </section>
 
+<!-- TECHNICAL ANALYSIS -->
 <section class="card">
+  <h2>เครื่องมือประเมินแนวโน้ม</h2>
+  <p class="muted">
+    กรอกค่าจากกราฟ เพื่อประเมินแนวโน้ม CALL / PUT / WAIT
+  </p>
 
-<h2>เครื่องมือประเมินแนวโน้ม</h2>
+  <div class="grid">
+    <div class="field">
+      <label>ราคาปัจจุบัน</label>
+      <input id="price" type="number" step="0.01" placeholder="เช่น 600.25">
+    </div>
 
-<p class="muted">กรอกค่าจากกราฟของสินทรัพย์ที่เลือก เพื่อประเมินแนวโน้มเบื้องต้น</p>
+    <div class="field">
+      <label>EMA 9</label>
+      <input id="ema9" type="number" step="0.01" placeholder="ค่า EMA 9">
+    </div>
 
-<div class="grid">
+    <div class="field">
+      <label>EMA 20</label>
+      <input id="ema20" type="number" step="0.01" placeholder="ค่า EMA 20">
+    </div>
 
-<div class="field"><label>ราคาปัจจุบัน</label><input id="price" type="number" step="0.01" placeholder="เช่น 600.25"></div>
+    <div class="field">
+      <label>RSI 14 (0–100)</label>
+      <input id="rsi" type="number" step="0.1" placeholder="เช่น 55">
+    </div>
 
-<div class="field"><label>EMA 9</label><input id="ema9" type="number" step="0.01" placeholder="ค่า EMA 9"></div>
+    <div class="field">
+      <label>VIX</label>
+      <input id="vix" type="number" step="0.01" placeholder="เช่น 18">
+    </div>
 
-<div class="field"><label>EMA 20</label><input id="ema20" type="number" step="0.01" placeholder="ค่า EMA 20"></div>
+    <div class="field">
+      <label>Volume เทียบค่าเฉลี่ย</label>
+      <select id="volume">
+        <option value="high">สูงกว่าค่าเฉลี่ย</option>
+        <option value="low">ต่ำกว่าค่าเฉลี่ย</option>
+      </select>
+    </div>
 
-<div class="field"><label>RSI 14 (0–100)</label><input id="rsi" type="number" step="0.1" placeholder="เช่น 55"></div>
+    <div class="field">
+      <label>แนวรับ</label>
+      <input id="support" type="number" step="0.01" placeholder="ราคาแนวรับ">
+    </div>
 
-<div class="field"><label>VIX</label><input id="vix" type="number" step="0.01" placeholder="เช่น 18"></div>
+    <div class="field">
+      <label>แนวต้าน</label>
+      <input id="resistance" type="number" step="0.01" placeholder="ราคาแนวต้าน">
+    </div>
+  </div>
 
-<div class="field"><label>Volume เทียบค่าเฉลี่ย</label>
+  <div class="row">
+    <button onclick="analyze()">ประเมิน CALL / PUT / WAIT</button>
+    <button class="secondary" onclick="clearAnalysis()">ล้างค่า</button>
+  </div>
 
-<select id="volume"><option value="high">สูงกว่าค่าเฉลี่ย</option><option value="low">ต่ำกว่าค่าเฉลี่ย</option></select></div>
-
-<div class="field"><label>แนวรับ</label><input id="support" type="number" step="0.01" placeholder="ราคาแนวรับ"></div>
-
-<div class="field"><label>แนวต้าน</label><input id="resistance" type="number" step="0.01" placeholder="ราคาแนวต้าน"></div>
-
-</div>
-
-<div class="row">
-
-<button class="green" onclick="analyze()">ประเมิน CALL / PUT / WAIT</button>
-
-<button class="secondary" onclick="clearAnalysis()">ล้างค่า</button>
-
-</div>
-
-<div class="result" id="analysisResult" style="margin-top:15px">
-
-กรอกค่าจากกราฟแล้วกดประเมิน ระบบจะแสดงแนวโน้มเบื้องต้น
-
-</div>
-
-<p class="muted">เป็นเครื่องมือช่วยวิเคราะห์ทางเทคนิคอย่างง่าย ไม่ใช่สัญญาณซื้อขายที่รับประกันผล ควรพิจารณาแนวรับแนวต้านและความเสี่ยงประกอบ</p>
-
+  <div class="result" id="analysisResult">
+    กรอกค่าจากกราฟแล้วกดประเมิน ระบบจะแสดงแนวโน้มเบื้องต้น
+  </div>
 </section>
 
+<!-- OPTIONS CALCULATOR -->
 <section class="card">
+  <h2>คำนวณกำไร/ขาดทุน Options</h2>
 
-<h2>คำนวณกำไร/ขาดทุน Options</h2>
+  <div class="grid">
+    <div class="field">
+      <label>ประเภท</label>
+      <select id="type">
+        <option value="CALL">CALL</option>
+        <option value="PUT">PUT</option>
+      </select>
+    </div>
 
-<div class="grid">
+    <div class="field">
+      <label>ราคาใช้สิทธิ (Strike)</label>
+      <input id="strike" type="number" step="0.01" placeholder="เช่น 600">
+    </div>
 
-<div class="field"><label>ประเภท</label><select id="type"><option value="CALL">CALL</option><option value="PUT">PUT</option></select></div>
+    <div class="field">
+      <label>Premium ที่ซื้อ ($)</label>
+      <input id="premium" type="number" step="0.01" placeholder="เช่น 2.50">
+    </div>
 
-<div class="field"><label>ราคาใช้สิทธิ (Strike)</label><input id="strike" type="number" step="0.01" placeholder="เช่น 600"></div>
+    <div class="field">
+      <label>จำนวนสัญญา</label>
+      <input id="contracts" type="number" value="1" min="1">
+    </div>
 
-<div class="field"><label>Premium ที่ซื้อ ($)</label><input id="premium" type="number" step="0.01" placeholder="เช่น 2.50"></div>
+    <div class="field">
+      <label>ราคาหุ้นแม่ ณ วันหมดอายุ ($)</label>
+      <input id="underlying" type="number" step="0.01" placeholder="ราคาหุ้นแม่">
+    </div>
 
-<div class="field"><label>จำนวนสัญญา</label><input id="contracts" type="number" value="1" min="1"></div>
+    <div class="field">
+      <label>ค่าธรรมเนียมรวม ($)</label>
+      <input id="fees" type="number" step="0.01" value="0">
+    </div>
+  </div>
 
-<div class="field"><label>ราคาหุ้นแม่ ณ วันหมดอายุ ($)</label><input id="underlying" type="number" step="0.01" placeholder="ราคาหุ้นแม่"></div>
+  <button onclick="calculate()">คำนวณกำไร/ขาดทุน</button>
 
-<div class="field"><label>ค่าธรรมเนียมรวม ($)</label><input id="fees" type="number" step="0.01" value="0"></div>
+  <div class="result" id="optionResult">
+    กรอกข้อมูลเพื่อคำนวณ
+  </div>
 
-</div>
-
-<button class="green" onclick="calculate()">คำนวณกำไร/ขาดทุน</button>
-
-<div class="result" id="optionResult" style="margin-top:15px">กรอกข้อมูลเพื่อคำนวณ</div>
-
-<p class="muted">คำนวณมูลค่า ณ วันหมดอายุ โดยใช้มูลค่าในตัวสัญญา (Intrinsic Value) ไม่ใช่ราคาตลาดระหว่างวัน และไม่รวมค่าความผันผวนหรือ Time Value</p>
-
+  <p class="muted">
+    คำนวณมูลค่า ณ วันหมดอายุ โดยใช้ Intrinsic Value
+    ไม่ใช่ราคาตลาดระหว่างวัน และไม่รวม Time Value หรือ IV
+  </p>
 </section>
 
+<!-- RISK MANAGEMENT -->
 <section class="card">
+  <h2>หลักการบริหารความเสี่ยง</h2>
 
-<h2>หลักการบริหารความเสี่ยง</h2>
+  <div class="grid">
+    <div class="metric">
+      <strong class="yellowText">กำหนด Stop Loss</strong>
+      <p class="muted">วางจุดตัดขาดทุนก่อนเข้าเทรดทุกครั้ง</p>
+    </div>
 
-<div class="grid">
+    <div class="metric">
+      <strong class="yellowText">ระวัง Theta</strong>
+      <p class="muted">Options ใกล้หมดอายุอาจสูญเสียมูลค่าเวลาอย่างรวดเร็ว</p>
+    </div>
 
-<div class="metric"><strong class="yellowText">กำหนด Stop Loss</strong><p class="muted">วางจุดตัดขาดทุนก่อนเข้าเทรดทุกครั้ง</p></div>
+    <div class="metric">
+      <strong class="yellowText">ดู Volume</strong>
+      <p class="muted">ตรวจสอบปริมาณซื้อขายและสภาพคล่อง</p>
+    </div>
 
-<div class="metric"><strong class="yellowText">ระวัง Theta</strong><p class="muted">Options ใกล้หมดอายุอาจสูญเสียมูลค่าเวลาอย่างรวดเร็ว</p></div>
-
-<div class="metric"><strong class="yellowText">ดู Volume</strong><p class="muted">ตรวจสอบปริมาณซื้อขายและสภาพคล่อง</p></div>
-
-<div class="metric"><strong class="yellowText">ไม่ไล่ราคา</strong><p class="muted">รอจังหวะยืนยันแนวโน้ม ไม่เข้าตลาดเพราะกลัวตกรถ</p></div>
-
-</div>
-
+    <div class="metric">
+      <strong class="yellowText">ไม่ไล่ราคา</strong>
+      <p class="muted">รอจังหวะยืนยันแนวโน้มก่อนเข้าเทรด</p>
+    </div>
+  </div>
 </section>
 
 </main>
 
-<footer>OPTIONS DESK PRO V6 · เครื่องมือประกอบการตัดสินใจ ไม่ใช่คำแนะนำการลงทุน</footer>
+<footer>
+  OPTIONS DESK PRO V7 · เครื่องมือประกอบการตัดสินใจ
+  ไม่ใช่คำแนะนำการลงทุน
+</footer>
 
+<!-- TRADINGVIEW SCRIPT -->
 <script>
+let tvWidget = null;
 
 function loadChart(){
 
- const s=document.getElementById('symbol').value;
+  const status = document.getElementById('chartStatus');
+  const symbol = document.getElementById('symbol').value;
+  const interval = document.getElementById('interval').value;
 
- const i=document.getElementById('interval').value;
+  status.textContent = 'กำลังโหลดกราฟ ' + symbol + '...';
 
- const url='https://www.tradingview.com/widgetembed/?symbol='+encodeURIComponent(s)+'&interval='+i+'&theme=dark&style=1&locale=th&toolbarbg=%230b1224&enable_publishing=false&hide_top_toolbar=false&hide_legend=false&save_image=false&container_id=tvchart';
+  if(typeof TradingView === 'undefined'){
+    status.textContent = 'กำลังเชื่อมต่อ TradingView...';
 
- document.getElementById('tvchart').src=url;
+    if(!window.tvScriptLoading){
+      window.tvScriptLoading = true;
 
+      const script = document.createElement('script');
+      script.src = 'https://s3.tradingview.com/tv.js';
+      script.async = true;
+
+      script.onload = function(){
+        window.tvScriptLoading = false;
+        createChart(symbol, interval);
+      };
+
+      script.onerror = function(){
+        window.tvScriptLoading = false;
+        status.textContent =
+          'โหลดกราฟไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตและลองใหม่';
+      };
+
+      document.head.appendChild(script);
+    }
+    return;
+  }
+
+  createChart(symbol, interval);
 }
 
-loadChart();
+function createChart(symbol, interval){
 
-function val(id){return parseFloat(document.getElementById(id).value)}
+  const status = document.getElementById('chartStatus');
+  const container = document.getElementById('tvchart');
+
+  if(tvWidget){
+    try{ tvWidget.remove(); }catch(e){}
+    tvWidget = null;
+  }
+
+  container.innerHTML = '';
+
+  try{
+
+    tvWidget = new TradingView.widget({
+
+      container_id: 'tvchart',
+      autosize: true,
+
+      symbol: symbol,
+      interval: interval,
+
+      timezone: 'Asia/Bangkok',
+      theme: 'dark',
+      style: '1',
+      locale: 'th',
+
+      toolbar_bg: '#0b1224',
+      enable_publishing: false,
+      hide_top_toolbar: false,
+      hide_legend: false,
+      allow_symbol_change: true,
+      save_image: false,
+
+      studies: [
+        'MASimple@tv-basicstudies'
+      ]
+    });
+
+    status.textContent =
+      'กำลังแสดงกราฟ ' + symbol + ' | ' + interval;
+
+  }catch(error){
+
+    status.textContent =
+      'ไม่สามารถสร้างกราฟได้ กรุณารีเฟรชหน้าเว็บ';
+
+  }
+}
+
+// โหลดกราฟเมื่อเปิดหน้าเว็บ
+window.addEventListener('load', function(){
+  loadChart();
+});
+
+
+// TECHNICAL ANALYSIS
+function val(id){
+  const value = document.getElementById(id).value;
+  return value === '' ? NaN : Number(value);
+}
 
 function analyze(){
 
- const p=val('price'),e9=val('ema9'),e20=val('ema20'),r=val('rsi'),v=val('vix');
+  const p = val('price');
+  const e9 = val('ema9');
+  const e20 = val('ema20');
+  const r = val('rsi');
+  const v = val('vix');
 
- const vol=document.getElementById('volume').value;
+  const vol = document.getElementById('volume').value;
 
- const sup=val('support'),res=val('resistance');
+  const sup = val('support');
+  const res = val('resistance');
 
- if([p,e9,e20,r,v].some(x=>!Number.isFinite(x))){
+  if([p,e9,e20,r,v].some(x => !Number.isFinite(x))){
+    document.getElementById('analysisResult').textContent =
+      'กรุณากรอกราคา EMA 9, EMA 20, RSI และ VIX ให้ครบ';
+    return;
+  }
 
-  document.getElementById('analysisResult').innerHTML='กรุณากรอกราคา, EMA 9, EMA 20, RSI และ VIX ให้ครบ';
+  if(r < 0 || r > 100 || p <= 0){
+    document.getElementById('analysisResult').textContent =
+      'กรุณาตรวจสอบราคาหรือค่า RSI';
+    return;
+  }
 
-  return;
+  let score = 0;
+  let notes = [];
 
- }
+  if(p > e9){
+    score++;
+    notes.push('ราคาอยู่เหนือ EMA 9');
+  }else{
+    score--;
+    notes.push('ราคาอยู่ใต้ EMA 9');
+  }
 
- let score=0,notes=[];
+  if(e9 > e20){
+    score++;
+    notes.push('EMA 9 อยู่เหนือ EMA 20');
+  }else{
+    score--;
+    notes.push('EMA 9 อยู่ใต้ EMA 20');
+  }
 
- if(p>e9){score++;notes.push('ราคาอยู่เหนือ EMA 9');}else{score--;notes.push('ราคาอยู่ใต้ EMA 9');}
+  if(r >= 50 && r < 70){
+    score++;
+    notes.push('RSI สนับสนุนโมเมนตัมขาขึ้น');
+  }else if(r < 45){
+    score--;
+    notes.push('RSI สะท้อนโมเมนตัมอ่อน');
+  }else if(r >= 70){
+    notes.push('RSI สูง ระวังแรงขายทำกำไร');
+  }else{
+    notes.push('RSI ยังไม่ยืนยันแนวโน้ม');
+  }
 
- if(e9>e20){score++;notes.push('EMA 9 อยู่เหนือ EMA 20');}else{score--;notes.push('EMA 9 อยู่ใต้ EMA 20');}
+  if(vol === 'high'){
+    notes.push('Volume สูงกว่าค่าเฉลี่ย');
+  }else{
+    notes.push('Volume ต่ำ ควรระวังสัญญาณหลอก');
+  }
 
- if(r>=50&&r<70){score++;notes.push('RSI สนับสนุนโมเมนตัมขาขึ้น');}
+  if(v >= 25){
+    score--;
+    notes.push('VIX สูง ตลาดมีความผันผวน');
+  }
 
- else if(r<45){score--;notes.push('RSI สะท้อนโมเมนตัมอ่อน');}
+  if(Number.isFinite(sup) && p <= sup * 1.003){
+    score--;
+    notes.push('ราคาอยู่ใกล้แนวรับ');
+  }
 
- else if(r>=70){notes.push('RSI สูง ระวังแรงขายทำกำไร');}
+  if(Number.isFinite(res) && p >= res * 0.997){
+    score--;
+    notes.push('ราคาอยู่ใกล้แนวต้าน');
+  }
 
- else{notes.push('RSI ยังไม่ยืนยันขาขึ้น');}
+  let signal = 'WAIT';
+  let cls = 'yellowText';
+  let desc = 'สัญญาณยังไม่ชัดเจน ควรรอการยืนยัน';
 
- if(vol==='high'){notes.push('Volume สูงกว่าค่าเฉลี่ย');}
+  if(score >= 2){
+    signal = 'CALL';
+    cls = 'greenText';
+    desc = 'แนวโน้มทางเทคนิคเอนเอียงไปทางขาขึ้น';
+  }
 
- else{notes.push('Volume ต่ำ ควรระวังสัญญาณหลอก');}
+  if(score <= -2){
+    signal = 'PUT';
+    cls = 'redText';
+    desc = 'แนวโน้มทางเทคนิคเอนเอียงไปทางขาลง';
+  }
 
- if(v>=25){score-=1;notes.push('VIX สูง ตลาดมีความผันผวน');}
-
- if(Number.isFinite(sup)&&p<=sup*1.003){score-=1;notes.push('ราคาอยู่ใกล้แนวรับ');}
-
- if(Number.isFinite(res)&&p>=res*0.997){score-=1;notes.push('ราคาอยู่ใกล้แนวต้าน');}
-
- let signal='WAIT',cls='yellowText',desc='สัญญาณยังไม่ชัดเจน ควรรอการยืนยัน';
-
- if(score>=2){signal='CALL';cls='greenText';desc='แนวโน้มทางเทคนิคเอนเอียงไปทางขาขึ้น';}
-
- if(score<=-2){signal='PUT';cls='redText';desc='แนวโน้มทางเทคนิคเอนเอียงไปทางขาลง';}
-
- document.getElementById('analysisResult').innerHTML=
-
- '<div class="signal '+cls+'">'+signal+'</div><b>'+desc+'</b><br><br>'+
-
- '<b>คะแนนประเมิน: '+score+'</b><br>'+notes.map(n=>'• '+n).join('<br>')+
-
- '<br><br><span class="muted">ผลประเมินเป็นเพียงตัวช่วยคัดกรอง ไม่ได้คำนวณความน่าจะเป็นหรือรับประกันกำไร</span>';
-
+  document.getElementById('analysisResult').innerHTML =
+    '<div class="signal '+cls+'">'+signal+'</div>' +
+    '<b>'+desc+'</b><br><br>' +
+    '<b>คะแนนประเมิน: '+score+'</b><br>' +
+    notes.map(n => '• '+n).join('<br>') +
+    '<br><br><span class="muted">' +
+    'ผลประเมินเป็นเพียงตัวช่วยคัดกรอง ไม่ได้รับประกันกำไร' +
+    '</span>';
 }
 
 function clearAnalysis(){
 
- ['price','ema9','ema20','rsi','vix','support','resistance'].forEach(id=>document.getElementById(id).value='');
+  [
+    'price','ema9','ema20','rsi',
+    'vix','support','resistance'
+  ].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
 
- document.getElementById('volume').value='high';
+  document.getElementById('volume').value = 'high';
 
- document.getElementById('analysisResult').textContent='กรอกค่าจากกราฟแล้วกดประเมิน';
-
+  document.getElementById('analysisResult').textContent =
+    'กรอกค่าจากกราฟแล้วกดประเมิน';
 }
 
+
+// OPTIONS CALCULATOR
 function calculate(){
 
- const type=document.getElementById('type').value;
+  const type = document.getElementById('type').value;
 
- const k=val('strike'),prem=val('premium'),n=val('contracts'),s=val('underlying'),fees=val('fees')||0;
+  const k = val('strike');
+  const prem = val('premium');
+  const n = val('contracts');
+  const s = val('underlying');
+  const fees = val('fees');
 
- const out=document.getElementById('optionResult');
+  const out = document.getElementById('optionResult');
 
- if(![k,prem,n,s].every(Number.isFinite)||k<=0||prem<0||n<1||s<0){
+  if(
+    ![k,prem,n,s,fees].every(Number.isFinite) ||
+    k <= 0 || prem < 0 || n < 1 || s < 0 || fees < 0
+  ){
+    out.textContent = 'กรุณากรอกข้อมูลให้ถูกต้องและครบถ้วน';
+    return;
+  }
 
-  out.textContent='กรุณากรอกข้อมูลให้ถูกต้องและครบถ้วน';return;
+  const intrinsic = type === 'CALL'
+    ? Math.max(s-k,0)
+    : Math.max(k-s,0);
 
- }
+  const cost = prem * 100 * n;
+  const value = intrinsic * 100 * n;
+  const pnl = value - cost - fees;
 
- const intrinsic=type==='CALL'?Math.max(s-k,0):Math.max(k-s,0);
+  const breakeven = type === 'CALL'
+    ? k + prem
+    : k - prem;
 
- const cost=prem*100*n;
+  const cls = pnl >= 0 ? 'greenText' : 'redText';
 
- const value=intrinsic*100*n;
-
- const pnl=value-cost-fees;
-
- const be=type==='CALL'?k+prem:k-prem;
-
- const cls=pnl>=0?'greenText':'redText';
-
- out.innerHTML='<b>มูลค่าในตัวสัญญารวม:</b> $'+value.toFixed(2)+
-
- '<br><b>ต้นทุน Premium:</b> $'+cost.toFixed(2)+
-
- '<br><b>จุดคุ้มทุน ณ วันหมดอายุ:</b> $'+be.toFixed(2)+
-
- '<br><b>กำไร/ขาดทุนโดยประมาณ:</b> <span class="'+cls+'">$'+pnl.toFixed(2)+'</span>'+
-
- '<br><br><span class="muted">คำนวณจาก 1 สัญญา = 100 หุ้น ไม่รวมภาษีและค่าใช้จ่ายอื่นที่อาจเกิดขึ้น</span>';
-
+  out.innerHTML =
+    '<b>มูลค่าในตัวสัญญารวม:</b> $'+value.toFixed(2)+
+    '<br><b>ต้นทุน Premium:</b> $'+cost.toFixed(2)+
+    '<br><b>จุดคุ้มทุน ณ วันหมดอายุ:</b> $'+breakeven.toFixed(2)+
+    '<br><b>กำไร/ขาดทุนโดยประมาณ:</b> '+
+    '<span class="'+cls+'">$'+pnl.toFixed(2)+'</span>'+
+    '<br><br><span class="muted">'+
+    'คำนวณจาก '+n+' สัญญา (1 สัญญา = 100 หุ้น) '+
+    'ไม่รวมภาษีและค่าใช้จ่ายอื่นที่อาจเกิดขึ้น'+
+    '</span>';
 }
-
 </script>
 
 </body>
-
 </html>
