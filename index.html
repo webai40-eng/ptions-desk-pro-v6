@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080d20">
-<title>OPTIONS DESK PRO V14</title>
+<title>OPTIONS DESK PRO V15</title>
 <style>
 :root{--bg:#080d20;--panel:#14213f;--panel2:#09152e;--line:#304873;--txt:#edf3ff;--muted:#9aaccb;--green:#19d6a2;--red:#ff527e;--gold:#ffc45b;--blue:#70b7ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2c60 0,#080d20 55%);color:var(--txt);font-family:system-ui,-apple-system,sans-serif}
@@ -17,33 +17,32 @@ input,select,button{width:100%;min-width:0;border:1px solid #405b88;border-radiu
 button{border:0;background:linear-gradient(100deg,#128b91,#159a78);font-weight:800;cursor:pointer}button.alt{background:#2a3e65;border:1px solid #49618d}button.danger{background:#85394f}button:disabled{opacity:.5;cursor:not-allowed}
 .box{background:#09152e;border:1px solid #2b426f;border-radius:12px;padding:11px;min-width:0}.box label{font-size:11px}.big{font-size:22px;font-weight:850}
 .hint{font-size:11px;color:var(--muted);line-height:1.65}.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.blue{color:var(--blue)}
-.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1;min-width:0}.status{background:#09152e;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;line-height:1.7;margin-top:9px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1;min-width:0}.status{background:#09152e;border:1px solid var(--line);border-radius:11px;padding:11px;font-size:12px;line-height:1.7;margin-top:9px;overflow-wrap:anywhere;white-space:pre-wrap}
 .signal{border:1px solid var(--line);background:#09152e;border-radius:14px;padding:14px}.signal.call{border-color:var(--green);box-shadow:inset 0 0 0 1px #19d6a233}.signal.put{border-color:var(--red);box-shadow:inset 0 0 0 1px #ff527e33}.signal.wait{border-color:#9b793e}
 .sigtitle{font-size:26px;font-weight:900}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;font-size:11px;color:var(--muted)}
 .chart{height:430px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#050914}.chart iframe{width:100%;height:100%;border:0}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted)}
 @media(max-width:600px){main{padding:8px}.panel{padding:11px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{height:360px}.sigtitle{font-size:23px}}
 </style>
 </head>
 <body>
-<header><h1>OPTIONS DESK <span>PRO V14</span></h1><div class="sub">LIVE QUOTES · CANDLE FAILOVER · MTF · GREEKS · RISK CONTROL</div></header>
+<header><h1>OPTIONS DESK <span>PRO V15</span></h1><div class="sub">LIVE QUOTES · API QUEUE · CACHE · MTF · GREEKS · RISK CONTROL</div></header>
 <main>
 <section class="panel">
 <h2>1. ตั้งค่าข้อมูลตลาด</h2>
-<div class="field"><label>Finnhub API Key (ไม่บังคับ หากเลือก Twelve Data)</label><input id="fhKey" type="password" autocomplete="off" placeholder="Finnhub Token"></div>
+<div class="field"><label>Finnhub API Key (ไม่บังคับ หากใช้ Twelve Data อย่างเดียว)</label><input id="fhKey" type="password" autocomplete="off" placeholder="Finnhub Token"></div>
 <div class="grid" style="margin-top:8px">
-<div class="field"><label>แหล่งข้อมูลหลัก</label><select id="provider"><option value="twelve">Twelve Data ก่อน (แนะนำเมื่อ Finnhub Candle เป็น 403)</option><option value="finnhub">Finnhub ก่อน</option><option value="auto">ลอง Twelve Data แล้วค่อย Finnhub</option></select></div>
+<div class="field"><label>แหล่งข้อมูลหลัก</label><select id="provider"><option value="twelve">Twelve Data ก่อน</option><option value="finnhub">Finnhub ก่อน</option><option value="auto">Twelve Data แล้วค่อย Finnhub</option></select></div>
 <div class="field"><label>Twelve Data API Key</label><input id="tdKey" type="password" autocomplete="off" placeholder="วาง Twelve Data API Key"></div>
 </div>
 <div class="grid" style="margin-top:8px">
 <div class="field"><label>สินทรัพย์หลัก</label><select id="symbol"><option>SPY</option><option>QQQ</option><option>IWM</option><option>NVDA</option><option>AMD</option><option>TSLA</option><option>PLTR</option><option>IREN</option><option>MU</option></select></div>
-<div class="field"><label>อัปเดตอัตโนมัติ</label><select id="poll"><option value="0">ปิด</option><option value="60" selected>1 นาที (เหมาะกับโควตาฟรี)</option><option value="120">2 นาที</option><option value="300">5 นาที</option></select></div>
+<div class="field"><label>อัปเดตอัตโนมัติ</label><select id="poll"><option value="0">ปิด</option><option value="60" selected>1 นาที</option><option value="120">2 นาที</option><option value="300">5 นาที</option></select></div>
 </div>
-<div class="row"><button id="save">บันทึกการตั้งค่า</button><button id="test" class="alt">ทดสอบ API แยกแหล่ง</button></div>
+<div class="row"><button id="save">บันทึกการตั้งค่า</button><button id="test" class="alt">ทดสอบ API</button></div>
 <div class="row"><button id="refresh" class="alt">อัปเดตข้อมูลทั้งหมด</button><button id="clear" class="danger">ลบ Keys จากเครื่องนี้</button></div>
 <div class="status" id="health">DATA HEALTH: ยังไม่ได้ตรวจสอบ</div>
-<div class="hint gold">ความเป็นส่วนตัว/สิทธิ์: GitHub Pages เป็นเว็บสาธารณะ และ API Key ที่ใส่ในหน้าเว็บสามารถถูกตรวจสอบได้ แม้จะเก็บใน sessionStorage ก็ตาม อย่าใช้ Key สำคัญหรือเผยแพร่หน้าเว็บนี้ให้ผู้อื่นใช้ Twelve Data Basic ระบุสิทธิ์ Internal use เท่านั้น ไม่ใช่การแสดงข้อมูลให้ผู้ใช้เว็บไซต์สาธารณะ</div>
-<div class="hint">V14 เลือกผู้ให้บริการ Candle ได้จริง ไม่เรียก Finnhub ก่อนเมื่อเลือก Twelve Data และแสดงข้อผิดพลาดจากแต่ละผู้ให้บริการแยกกัน</div>
+<div class="hint gold">ข้อควรทราบ: GitHub Pages เป็นเว็บไซต์สาธารณะ แม้ Key จะเก็บใน sessionStorage ก็ยังถูกตรวจสอบได้จากการใช้งานหน้าเว็บ อย่าใส่ Key สำคัญ และตรวจสอบสิทธิ์ของแพ็กเกจ API ก่อนนำข้อมูลไปแสดงบนเว็บไซต์สาธารณะ</div>
+<div class="hint">V15 จัดคิวคำขอ Twelve Data, เว้นช่วงการเรียก, เก็บ Cache 60 วินาที และพักเมื่อพบ rate limit แต่ไม่สามารถเพิ่มโควตาฟรีของผู้ให้บริการได้</div>
 </section>
 
 <section class="panel"><h2>2. Market Pulse</h2>
@@ -60,7 +59,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;b
 <section class="panel"><h2>3. TradingView Chart</h2>
 <div class="grid"><div class="field"><label>สินทรัพย์</label><select id="chartSymbol"><option value="AMEX:SPY">SPY</option><option value="NASDAQ:QQQ">QQQ</option><option value="AMEX:IWM">IWM</option><option value="NASDAQ:NVDA">NVDA</option><option value="NASDAQ:AMD">AMD</option><option value="NASDAQ:TSLA">TSLA</option></select></div>
 <div class="field"><label>กรอบเวลา</label><select id="interval"><option value="1">1 นาที</option><option value="5" selected>5 นาที</option><option value="15">15 นาที</option><option value="30">30 นาที</option><option value="60">1 ชั่วโมง</option><option value="D">1 วัน</option></select></div></div>
-<div class="chart" id="chart" style="margin-top:9px"></div><div class="hint">TradingView เป็นกราฟแสดงผลแยกจากข้อมูล OHLCV ที่ใช้คำนวณสัญญาณ หากกราฟไม่แสดง ให้เปิด TradingView ในแท็บใหม่</div>
+<div class="chart" id="chart" style="margin-top:9px"></div><div class="hint">TradingView เป็นกราฟแสดงผลแยกจากข้อมูล OHLCV ที่ใช้คำนวณสัญญาณ</div>
 </section>
 
 <section class="panel"><h2>4. Technical Analysis · MTF</h2>
@@ -68,7 +67,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;b
 <div class="grid3" style="margin-top:9px">
 <div class="box"><label>1 นาที</label><b id="tf1">—</b><div class="hint" id="tf1info">รอข้อมูล</div></div><div class="box"><label>5 นาที</label><b id="tf5">—</b><div class="hint" id="tf5info">รอข้อมูล</div></div><div class="box"><label>15 นาที</label><b id="tf15">—</b><div class="hint" id="tf15info">รอข้อมูล</div></div>
 <div class="box"><label>EMA 9 / 21 / 50</label><b id="ema">—</b></div><div class="box"><label>RSI 14</label><b id="rsi">—</b></div><div class="box"><label>ATR 14</label><b id="atr">—</b></div><div class="box"><label>MACD Histogram</label><b id="macd">—</b></div><div class="box"><label>แท่ง 5m ล่าสุด</label><b id="candleTime">—</b></div><div class="box"><label>ความสดข้อมูล</label><b id="freshness">—</b></div>
-</div><div class="status" id="reasonDetail">รอการวิเคราะห์</div><div class="hint">ใช้แท่งปิดแล้วเท่านั้น ตรวจ EMA 9/21/50, RSI, MACD, ATR และกรอบ 1/5/15 นาที สัญญาณเป็นเพียงตัวช่วย ไม่รับประกันกำไรหรือความแม่นยำ</div>
+</div><div class="status" id="reasonDetail">รอการวิเคราะห์</div><div class="hint">ใช้แท่งปิดแล้วเท่านั้น ตรวจ EMA 9/21/50, RSI, MACD, ATR และกรอบ 1/5/15 นาที สัญญาณเป็นเพียงตัวช่วย ไม่รับประกันกำไร</div>
 </section>
 
 <section class="panel"><h2>5. Trade Plan · หุ้นแม่</h2>
@@ -90,66 +89,98 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;b
 <section class="panel"><h2>7. Watchlist Scanner</h2><div class="field"><label>หุ้นติดตาม (คั่นด้วย comma, สูงสุด 5 ตัวต่อรอบ)</label><input id="watch" value="SPY,QQQ,IWM,NVDA,AMD"></div><button id="scan" style="margin-top:8px">สแกนราคา</button><div class="grid" style="margin-top:10px"><div><b class="green">▲ หุ้นปรับขึ้น</b><div id="topCalls" class="hint">ยังไม่มีข้อมูล</div></div><div><b class="red">▼ หุ้นปรับลง</b><div id="topPuts" class="hint">ยังไม่มีข้อมูล</div></div></div><div class="hint">จัดอันดับจากเปอร์เซ็นต์การเปลี่ยนแปลงหุ้นแม่ ไม่ใช่ Options Flow หรือ Open Interest</div></section>
 
 <section class="panel"><h2>8. Data Health & Risk Rules</h2><div class="status" id="dataLog">ระบบพร้อมตรวจสอบข้อมูล</div><div class="hint">• ข้อมูลไม่ครบ/เก่า = WAIT<br>• API ไม่มีสิทธิ์ = แจ้ง Error ไม่สร้างข้อมูลจำลอง<br>• กรอบเวลาไม่ตรงกัน = WAIT<br>• ต้องตรวจ Spread, IV, Delta, Theta และสภาพคล่อง<br>• Stop Loss/Target ไม่รับประกันราคาที่ขายได้</div></section>
-<div class="hint" style="text-align:center;padding:8px 0 24px">OPTIONS DESK PRO V14 · Decision Support Only · Not Investment Advice</div>
+<div class="hint" style="text-align:center;padding:8px 0 24px">OPTIONS DESK PRO V15 · Decision Support Only · Not Investment Advice</div>
 </main>
-<script>
-'use strict';
-const $=id=>document.getElementById(id), FIN='https://finnhub.io/api/v1/', TD='https://api.twelvedata.com/';
-let timer=null, busy=false, lastQuotes={};
-const STORE={fh:'v14fh',td:'v14td'};
-function keys(){return {fh:$('fhKey').value.trim()||sessionStorage.getItem(STORE.fh)||'',td:$('tdKey').value.trim()||sessionStorage.getItem(STORE.td)||''};}
+<script>'use strict';
+const $=id=>document.getElementById(id),FIN='https://finnhub.io/api/v1/',TD='https://api.twelvedata.com/';
+const STORE={fh:'v15fh',td:'v15td'};
+let timer=null,busy=false,lastQuotes={};
+let tdQueue=Promise.resolve(),tdLastCall=0,tdBlockedUntil=0;
+const TD_GAP=8200,quoteCache=new Map(),candleCache=new Map();
+function keys(){return{fh:$('fhKey').value.trim()||sessionStorage.getItem(STORE.fh)||'',td:$('tdKey').value.trim()||sessionStorage.getItem(STORE.td)||''};}
 function log(msg,ok=false){$('health').textContent='DATA HEALTH: '+msg;$('health').style.color=ok?'#19d6a2':'#ffc45b';$('dataLog').textContent=new Date().toLocaleTimeString('th-TH')+' · '+msg;}
 function errText(e){return e&&e.message?e.message:String(e);}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 async function requestJSON(url,label){
  const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),15000);
  try{
   const r=await fetch(url,{signal:ctl.signal,cache:'no-store'});
-  let j;try{j=await r.json()}catch(_){throw Error(label+': เซิร์ฟเวอร์ตอบกลับไม่ใช่ JSON (HTTP '+r.status+')')}
-  if(!r.ok)throw Error(label+': HTTP '+r.status+(j&&j.message?' · '+j.message:''));
-  if(j&&j.status==='error')throw Error(label+': '+(j.message||j.code||'API error'));
-  if(j&&j.code&&j.message)throw Error(label+': '+j.message+' (code '+j.code+')');
-  if(j&&j.error)throw Error(label+': '+j.error);
+  let j;try{j=await r.json();}catch(_){throw Error(label+': response ไม่ใช่ JSON (HTTP '+r.status+')');}
+  const msg=(j&&(j.message||j.error))?String(j.message||j.error):'';
+  if(!r.ok)throw Error(label+': HTTP '+r.status+(msg?' · '+msg:''));
+  if(j&&(j.status==='error'||j.code&&j.message||j.error)){
+   const detail=msg+(j.code?' (code '+j.code+')':'');
+   throw Error(label+': '+(detail||'API error'));
+  }
   return j;
- }catch(e){if(e.name==='AbortError')throw Error(label+': Timeout 15 วินาที');throw e}
- finally{clearTimeout(timeout)}
+ }catch(e){
+  if(e.name==='AbortError')throw Error(label+': Timeout 15 วินาที');
+  throw e;
+ }finally{clearTimeout(timeout);}
+}
+async function tdRequest(url,label){
+ const task=tdQueue.then(async()=>{
+  const now=Date.now();
+  if(now<tdBlockedUntil)throw Error('Twelve Data พักการเรียก API อีก '+Math.ceil((tdBlockedUntil-now)/1000)+' วินาที หลังชนโควตา');
+  const wait=Math.max(0,TD_GAP-(now-tdLastCall));
+  if(wait)await sleep(wait);
+  tdLastCall=Date.now();
+  try{return await requestJSON(url,label);}
+  catch(e){
+   const m=errText(e).toLowerCase();
+   if(m.includes('429')||m.includes('credits')||m.includes('rate limit')||m.includes('api calls per minute'))tdBlockedUntil=Date.now()+60000;
+   throw e;
+  }
+ });
+ tdQueue=task.catch(()=>{});
+ return task;
 }
 function finURL(path){const k=keys().fh;if(!k)throw Error('ยังไม่ได้ใส่ Finnhub Key');return FIN+path+(path.includes('?')?'&':'?')+'token='+encodeURIComponent(k);}
 function tdURL(endpoint,params={}){const k=keys().td;if(!k)throw Error('ยังไม่ได้ใส่ Twelve Data Key');const u=new URL(endpoint,TD);Object.entries({...params,apikey:k}).forEach(([a,b])=>u.searchParams.set(a,String(b)));return u.toString();}
-async function finQuote(s){const q=await requestJSON(finURL('quote?symbol='+encodeURIComponent(s)),'Finnhub Quote');if(!(Number(q.c)>0))throw Error('Finnhub Quote: ไม่มีราคาของ '+s);return {q:{c:+q.c,dp:+(q.dp||0),pc:+(q.pc||0)},source:'Finnhub'};}
-async function tdQuote(s){const q=await requestJSON(tdURL('quote',{symbol:s}),'Twelve Data Quote');const price=Number(q.close||q.price);if(!(price>0))throw Error('Twelve Data Quote: '+(q.message||'ไม่พบราคาที่ถูกต้อง'));return {q:{c:price,dp:Number(q.percent_change||0),pc:Number(q.previous_close||price/(1+Number(q.percent_change||0)/100))},source:'Twelve Data'};}
+async function finQuote(s){const q=await requestJSON(finURL('quote?symbol='+encodeURIComponent(s)),'Finnhub Quote');if(!(Number(q.c)>0))throw Error('Finnhub Quote: ไม่มีราคาของ '+s);return{q:{c:+q.c,dp:+(q.dp||0),pc:+(q.pc||0)},source:'Finnhub'};}
+async function tdQuote(s){const q=await tdRequest(tdURL('quote',{symbol:s}),'Twelve Data Quote');const price=Number(q.close||q.price);if(!(price>0))throw Error('Twelve Data Quote: '+(q.message||'ไม่พบราคาที่ถูกต้อง'));return{q:{c:price,dp:Number(q.percent_change||0),pc:Number(q.previous_close||price/(1+Number(q.percent_change||0)/100))},source:'Twelve Data'};}
 async function getQuote(s){
- const mode=$('provider').value,errs=[];
- const fns=mode==='finnhub'?[finQuote,tdQuote]:[tdQuote,finQuote];
- for(const fn of fns){if(fn===finQuote&&!keys().fh)continue;if(fn===tdQuote&&!keys().td)continue;try{return await fn(s)}catch(e){errs.push(errText(e));}}
+ const cached=quoteCache.get(s);if(cached&&Date.now()-cached.time<60000)return cached.data;
+ const mode=$('provider').value,order=mode==='finnhub'?[finQuote,tdQuote]:[tdQuote,finQuote],errs=[];
+ for(const fn of order){
+  if(fn===finQuote&&!keys().fh)continue;if(fn===tdQuote&&!keys().td)continue;
+  try{const data=await fn(s);quoteCache.set(s,{time:Date.now(),data});return data;}
+  catch(e){errs.push(errText(e));const m=errText(e).toLowerCase();if(m.includes('429')||m.includes('พักการเรียก api'))break;}
+ }
  throw Error(errs.join(' | ')||'ไม่มี API Key ที่ใช้งานได้');
 }
 function parseTwelveTime(str){
  const iso=String(str).includes('T')?String(str):String(str).replace(' ','T');
- const d=new Date(iso.endsWith('Z')?iso:iso+'Z');const n=Math.floor(d.getTime()/1000);
- if(!Number.isFinite(n))throw Error('Twelve Data: รูปแบบเวลาแท่งเทียนไม่ถูกต้อง');return n;
+ const d=new Date(iso.endsWith('Z')?iso:iso+'Z'),n=Math.floor(d.getTime()/1000);
+ if(!Number.isFinite(n))throw Error('Twelve Data: รูปแบบเวลาไม่ถูกต้อง');return n;
 }
 function mapTwelveCandles(j){
- if(!Array.isArray(j.values)||!j.values.length)throw Error(j.message||j.status?.message||'Twelve Data: ไม่พบ values ใน time_series');
+ if(!Array.isArray(j.values)||!j.values.length)throw Error(j.message||'Twelve Data: ไม่พบข้อมูลแท่งเทียน');
  const vals=j.values.slice().reverse(),c={s:'ok',t:[],o:[],h:[],l:[],c:[],v:[]};
  for(const x of vals){c.t.push(parseTwelveTime(x.datetime));c.o.push(Number(x.open));c.h.push(Number(x.high));c.l.push(Number(x.low));c.c.push(Number(x.close));c.v.push(Number(x.volume||0));}
- if(c.c.some(x=>!Number.isFinite(x))||c.t.some(x=>!Number.isFinite(x)))throw Error('Twelve Data: ข้อมูล OHLCV ไม่สมบูรณ์');
+ if(c.c.some(x=>!Number.isFinite(x))||c.t.some(x=>!Number.isFinite(x)))throw Error('Twelve Data: OHLCV ไม่สมบูรณ์');
  return c;
 }
 async function tdCandles(s,res){
  const interval=({1:'1min',5:'5min',15:'15min'})[res];if(!interval)throw Error('ไม่รองรับกรอบเวลา '+res);
- const j=await requestJSON(tdURL('time_series',{symbol:s,interval,outputsize:120,timezone:'UTC',order:'ASC'}),'Twelve Data Candle');
- return {c:mapTwelveCandles(j),source:'Twelve Data'};
+ const j=await tdRequest(tdURL('time_series',{symbol:s,interval,outputsize:120,timezone:'UTC',order:'ASC'}),'Twelve Data Candle');
+ return{c:mapTwelveCandles(j),source:'Twelve Data'};
 }
 async function finCandles(s,res,minutes){
  const to=Math.floor(Date.now()/1000),from=to-minutes*60;
  const j=await requestJSON(finURL('stock/candle?symbol='+encodeURIComponent(s)+'&resolution='+res+'&from='+from+'&to='+to),'Finnhub Candle');
  if(j.s!=='ok'||!Array.isArray(j.c))throw Error('Finnhub Candle: status '+j.s);
- return {c:{s:'ok',t:j.t,o:j.o,h:j.h,l:j.l,c:j.c,v:j.v||[]},source:'Finnhub'};
+ return{c:{s:'ok',t:j.t,o:j.o,h:j.h,l:j.l,c:j.c,v:j.v||[]},source:'Finnhub'};
 }
 async function getCandles(s,res,minutes){
- const mode=$('provider').value,errs=[],fns=mode==='finnhub'?[finCandles,tdCandles]:[tdCandles,finCandles];
- for(const fn of fns){if(fn===finCandles&&!keys().fh)continue;if(fn===tdCandles&&!keys().td)continue;
-  try{return fn===tdCandles?await fn(s,res):await fn(s,res,minutes)}catch(e){errs.push(errText(e));}}
+ const key=s+'_'+res,cached=candleCache.get(key);
+ if(cached&&Date.now()-cached.time<60000)return cached.data;
+ const mode=$('provider').value,order=mode==='finnhub'?[finCandles,tdCandles]:[tdCandles,finCandles],errs=[];
+ for(const fn of order){
+  if(fn===finCandles&&!keys().fh)continue;if(fn===tdCandles&&!keys().td)continue;
+  try{const data=fn===tdCandles?await fn(s,res):await fn(s,res,minutes);candleCache.set(key,{time:Date.now(),data});return data;}
+  catch(e){errs.push(errText(e));const m=errText(e).toLowerCase();if(m.includes('429')||m.includes('พักการเรียก api'))break;}
+ }
  throw Error(errs.join(' | ')||'ไม่มีแหล่งข้อมูล Candle ที่ตั้งค่าไว้');
 }
 function session(){
@@ -158,72 +189,91 @@ function session(){
  if(weekday){if(mins>=240&&mins<570)s='PRE-MARKET';else if(mins>=570&&mins<960)s='REGULAR';else if(mins>=960&&mins<1200)s='AFTER-HOURS';}
  $('session').textContent=s;$('clock').textContent=p.weekday+' '+p.hour+':'+p.minute+' ET';
 }
-function chart(){const sym=$('chartSymbol').value,interval=$('interval').value,url='https://www.tradingview.com/widgetembed/?frameElementId=tvv14&symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(interval)+'&hidesidetoolbar=0&symboledit=1&toolbarbg=0b1530&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&studies=STD%3BEMA%2CSTD%3BVWAP%2CSTD%3BRSI&locale=en';$('chart').innerHTML='';const f=document.createElement('iframe');f.src=url;f.title='TradingView chart';f.allowFullscreen=true;$('chart').appendChild(f);}
+function chart(){
+ const sym=$('chartSymbol').value,interval=$('interval').value;
+ const url='https://www.tradingview.com/widgetembed/?frameElementId=tvv15&symbol='+encodeURIComponent(sym)+'&interval='+encodeURIComponent(interval)+'&hidesidetoolbar=0&symboledit=1&toolbarbg=0b1530&theme=dark&style=1&timezone=America%2FNew_York&withdateranges=1&studies=STD%3BEMA%2CSTD%3BVWAP%2CSTD%3BRSI&locale=en';
+ $('chart').innerHTML='';const f=document.createElement('iframe');f.src=url;f.title='TradingView chart';f.allowFullscreen=true;$('chart').appendChild(f);
+}
 function ema(a,p){const k=2/(p+1);let v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v;}
-function calcRSI(a,p=14){if(a.length<p+1)return 50;let g=0,l=0;for(let i=1;i<=p;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}let ag=g/p,al=l/p;for(let i=p+1;i<a.length;i++){const d=a[i]-a[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p;}return al===0?100:100-100/(1+ag/al);}
-function calcATR(c,p=14){let tr=[];for(let i=1;i<c.c.length;i++)tr.push(Math.max(c.h[i]-c.l[i],Math.abs(c.h[i]-c.c[i-1]),Math.abs(c.l[i]-c.c[i-1])));return tr.slice(-p).reduce((a,b)=>a+b,0)/Math.min(p,tr.length);}
-function calcMACD(a){const fast=[],slow=[];for(let i=0;i<a.length;i++){fast.push(ema(a.slice(0,i+1),12));slow.push(ema(a.slice(0,i+1),26));}const line=fast.map((x,i)=>x-slow[i]),signal=ema(line.slice(-Math.min(60,line.length)),9);return line.at(-1)-signal;}
+function calcRSI(a,p=14){
+ if(a.length<p+1)return 50;let g=0,l=0;
+ for(let i=1;i<=p;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}
+ let ag=g/p,al=l/p;
+ for(let i=p+1;i<a.length;i++){const d=a[i]-a[i-1];ag=(ag*(p-1)+Math.max(d,0))/p;al=(al*(p-1)+Math.max(-d,0))/p;}
+ return al===0?100:100-100/(1+ag/al);
+}
+function calcATR(c,p=14){const tr=[];for(let i=1;i<c.c.length;i++)tr.push(Math.max(c.h[i]-c.l[i],Math.abs(c.h[i]-c.c[i-1]),Math.abs(c.l[i]-c.c[i-1])));return tr.slice(-p).reduce((a,b)=>a+b,0)/Math.min(p,tr.length);}
+function calcMACD(a){
+ const fast=[],slow=[];for(let i=0;i<a.length;i++){fast.push(ema(a.slice(0,i+1),12));slow.push(ema(a.slice(0,i+1),26));}
+ const line=fast.map((x,i)=>x-slow[i]),signal=ema(line.slice(-Math.min(60,line.length)),9);return line.at(-1)-signal;
+}
 function analyse(c,res){
- if(!c||c.s!=='ok'||c.c.length<55)throw Error('แท่งเทียนไม่เพียงพอ (ต้องมีอย่างน้อย 55 แท่ง)');
- const now=Math.floor(Date.now()/1000),step=Number(res)*60,closed=[];
- for(let i=0;i<c.t.length;i++)if(c.t[i]+step<=now)closed.push(i);
- if(closed.length<55)throw Error('แท่งปิดแล้วไม่เพียงพอ ('+closed.length+'/55)');
- const ix=closed, t=ix.map(i=>c.t[i]),cl=ix.map(i=>c.c[i]),d={t,c:cl,h:ix.map(i=>c.h[i]),l:ix.map(i=>c.l[i]),o:ix.map(i=>c.o[i]),v:ix.map(i=>(c.v||[])[i]||0)};
+ if(!c||c.s!=='ok'||c.c.length<55)throw Error('แท่งเทียนไม่เพียงพอ (ต้องมี 55 แท่ง)');
+ const now=Math.floor(Date.now()/1000),step=Number(res)*60,ix=[];
+ for(let i=0;i<c.t.length;i++)if(c.t[i]+step<=now)ix.push(i);
+ if(ix.length<55)throw Error('แท่งปิดแล้วไม่เพียงพอ ('+ix.length+'/55)');
+ const t=ix.map(i=>c.t[i]),cl=ix.map(i=>c.c[i]),d={t,c:cl,h:ix.map(i=>c.h[i]),l:ix.map(i=>c.l[i]),o:ix.map(i=>c.o[i]),v:ix.map(i=>(c.v||[])[i]||0)};
  const last=cl.at(-1),e9=ema(cl,9),e21=ema(cl,21),e50=ema(cl,50),rr=calcRSI(cl),aa=calcATR(d),mm=calcMACD(cl),age=now-(t.at(-1)+step);
  if(age>step*4)throw Error('ข้อมูลเก่าเกินไป ('+Math.round(age/60)+' นาที)');
  const bull=last>e9&&e9>e21&&e21>e50&&rr>52&&rr<75&&mm>0,bear=last<e9&&e9<e21&&e21<e50&&rr<48&&rr>25&&mm<0;
- return {side:bull?'CALL':bear?'PUT':'WAIT',last,e9,e21,e50,rsi:rr,atr:aa,macd:mm,time:t.at(-1),age};
+ return{side:bull?'CALL':bear?'PUT':'WAIT',last,e9,e21,e50,rsi:rr,atr:aa,macd:mm,time:t.at(-1),age};
 }
 function updateTF(k,a){$('tf'+k).textContent=a.side;$('tf'+k).className=a.side==='CALL'?'green':a.side==='PUT'?'red':'gold';$('tf'+k+'info').textContent='RSI '+a.rsi.toFixed(1)+' · EMA9 '+a.e9.toFixed(2);}
-function waitSignal(reason){$('signal').className='signal wait';$('signalTitle').textContent='WAIT · NO CONFIRMED SIGNAL';$('signalReason').textContent=reason;$('direction').textContent='WAIT';$('direction').className='big gold';$('score').textContent='—';$('entry').textContent='—';$('stop').textContent='—';$('target').textContent='—';$('tradeNote').textContent='ไม่เปิดแผนเทรด: '+reason;}
+function waitSignal(reason){
+ $('signal').className='signal wait';$('signalTitle').textContent='WAIT · NO CONFIRMED SIGNAL';$('signalReason').textContent=reason;$('direction').textContent='WAIT';$('direction').className='big gold';$('score').textContent='—';$('entry').textContent='—';$('stop').textContent='—';$('target').textContent='—';$('tradeNote').textContent='ไม่เปิดแผนเทรด: '+reason;
+}
 function makePlan(a,b,c,price,source){
- updateTF('1',a);updateTF('5',b);updateTF('15',c);$('ema').textContent=b.e9.toFixed(2)+' / '+b.e21.toFixed(2)+' / '+b.e50.toFixed(2);$('rsi').textContent=b.rsi.toFixed(1);$('atr').textContent=b.atr.toFixed(3);$('macd').textContent=b.macd.toFixed(4);$('candleTime').textContent=new Date(b.time*1000).toLocaleTimeString('th-TH');$('freshness').textContent=Math.round(b.age/60)+' นาที';
+ updateTF('1',a);updateTF('5',b);updateTF('15',c);
+ $('ema').textContent=b.e9.toFixed(2)+' / '+b.e21.toFixed(2)+' / '+b.e50.toFixed(2);$('rsi').textContent=b.rsi.toFixed(1);$('atr').textContent=b.atr.toFixed(3);$('macd').textContent=b.macd.toFixed(4);$('candleTime').textContent=new Date(b.time*1000).toLocaleTimeString('th-TH');$('freshness').textContent=Math.round(b.age/60)+' นาที';
  const same=a.side===b.side&&b.side===c.side&&a.side!=='WAIT';
  if(!same){waitSignal('กรอบเวลา 1/5/15 นาทีไม่ยืนยันไปทิศเดียวกัน');$('signalReason').textContent='1m: '+a.side+' · 5m: '+b.side+' · 15m: '+c.side;$('reasonDetail').textContent='ยังไม่ผ่านการยืนยันครบทั้งสามกรอบเวลา';return;}
  const side=b.side,sgn=side==='CALL'?1:-1,risk=b.atr*1.2,stop=price-sgn*risk,t1=price+sgn*risk,t2=price+sgn*risk*2;
  $('signal').className='signal '+(side==='CALL'?'call':'put');$('signalTitle').textContent=side+' · MTF CONFIRMED';$('signalReason').textContent='ข้อมูล Candle จาก '+source+' · สัญญาณหุ้นแม่ ไม่ใช่คำสั่งซื้อ Option';$('direction').textContent=side;$('direction').className='big '+(side==='CALL'?'green':'red');$('score').textContent='3 / 3';$('refPrice').textContent='$'+price.toFixed(2);$('entry').textContent='$'+price.toFixed(2);$('stop').textContent='$'+stop.toFixed(2);$('target').textContent='$'+t1.toFixed(2)+' / $'+t2.toFixed(2);$('tradeNote').textContent='ยกเลิกแผนหากแท่ง 5m ปิดกลับข้าม EMA21 หรือ MTF เปลี่ยนทิศ ระดับนี้เป็นแผนหุ้นแม่ ไม่ใช่ราคา Option';$('reasonDetail').textContent='ผ่าน EMA 9/21/50, RSI และ MACD ทั้ง 3 กรอบเวลา แต่ไม่รับประกันทิศทางราคา';
-}
- async function update(){
- if(busy)return;busy=true;$('refresh').disabled=true;session();const s=$('symbol').value;$('mainLabel').textContent=s;waitSignal('กำลังโหลดข้อมูลใหม่ — รอผลตรวจ Candle');
+}async function update(){
+ if(busy)return;busy=true;$('refresh').disabled=true;session();const s=$('symbol').value;$('mainLabel').textContent=s;waitSignal('กำลังโหลดข้อมูล — รอผลตรวจ Candle');
  try{
-  const [main,spy,qqq,iwm]=await Promise.all([getQuote(s),getQuote('SPY'),getQuote('QQQ'),getQuote('IWM')]);
-  lastQuotes[s]=main.q;$('mainPrice').textContent='$'+main.q.c.toFixed(2);$('mainChange').textContent=(main.q.dp>=0?'+':'')+main.q.dp.toFixed(2)+'% · '+main.source;$('mainChange').className='hint '+(main.q.dp>=0?'green':'red');
+  // เรียกทีละรายการ: ลด burst และให้คิว Twelve Data คุมอัตราการเรียก
+  const main=await getQuote(s);
+  const spy=s==='SPY'?main:await getQuote('SPY');
+  const qqq=s==='QQQ'?main:await getQuote('QQQ');
+  const iwm=s==='IWM'?main:await getQuote('IWM');
+  lastQuotes[s]=main.q;
+  $('mainPrice').textContent='$'+main.q.c.toFixed(2);$('mainChange').textContent=(main.q.dp>=0?'+':'')+main.q.dp.toFixed(2)+'% · '+main.source;$('mainChange').className='hint '+(main.q.dp>=0?'green':'red');
   for(const [sym,obj] of [['SPY',spy],['QQQ',qqq],['IWM',iwm]]){$('q'+sym).textContent='$'+obj.q.c.toFixed(2);$('d'+sym).textContent=(obj.q.dp>=0?'+':'')+obj.q.dp.toFixed(2)+'% · '+obj.source;$('d'+sym).className='hint '+(obj.q.dp>=0?'green':'red');}
   $('lastUpdate').textContent='Quote update: '+new Date().toLocaleString('th-TH');
-  const [x1,x5,x15]=await Promise.all([getCandles(s,'1',240),getCandles(s,'5',900),getCandles(s,'15',2700)]);
+  const x1=await getCandles(s,'1',240),x5=await getCandles(s,'5',900),x15=await getCandles(s,'15',2700);
   const a=analyse(x1.c,'1'),b=analyse(x5.c,'5'),c=analyse(x15.c,'15');makePlan(a,b,c,main.q.c,x5.source);
   log('Quote OK ('+main.source+') · Candle OK ('+x1.source+'/'+x5.source+'/'+x15.source+')',true);
  }catch(e){waitSignal('ข้อมูลไม่พร้อม: '+errText(e));$('reasonDetail').textContent='ตรวจสอบ API/สิทธิ์/โควตา: '+errText(e);log(errText(e));}
  finally{busy=false;$('refresh').disabled=false;}
 }
 async function test(){
- if(busy)return;busy=true;$('test').disabled=true;const results=[];
+ if(busy)return;busy=true;$('test').disabled=true;
  try{
-  for(const [name,fn] of [['Twelve Data',tdQuote],['Finnhub',finQuote]]){
-   try{if((name==='Twelve Data'&&!keys().td)||(name==='Finnhub'&&!keys().fh)){results.push(name+': ยังไม่ได้ใส่ Key');continue;}const q=await fn('SPY');results.push(name+' Quote: ผ่าน ($'+q.q.c.toFixed(2)+')');}
-   catch(e){results.push(name+' Quote: '+errText(e));}
-  }
-  for(const [name,fn] of [['Twelve Data',tdCandles],['Finnhub',finCandles]]){
-   try{if((name==='Twelve Data'&&!keys().td)||(name==='Finnhub'&&!keys().fh)){results.push(name+' Candle: ยังไม่ได้ใส่ Key');continue;}const c=name==='Twelve Data'?await fn('SPY','5'):await fn('SPY','5',900);results.push(name+' Candle: ผ่าน ('+c.c.c.length+' bars)');}
-   catch(e){results.push(name+' Candle: '+errText(e));}
-  }
-  const ok=results.some(x=>x.includes('Candle: ผ่าน'));log(results.join(' | '),ok);$('reasonDetail').textContent=results.join('\n');
- }finally{busy=false;$('test').disabled=false;}
+  const mode=$('provider').value,useTD=mode!=='finnhub';
+  const q=useTD?await tdQuote('SPY'):await finQuote('SPY');
+  log('Quote ผ่าน: '+q.source+' $'+q.q.c.toFixed(2),true);
+  const c=useTD?await tdCandles('SPY','5'):await finCandles('SPY','5',900);
+  log('Quote และ Candle ผ่าน: '+q.source+' / '+c.source+' ('+c.c.c.length+' bars)',true);
+ }catch(e){log('ทดสอบไม่ผ่าน: '+errText(e));}
+ finally{busy=false;$('test').disabled=false;}
 }
-function startTimer(){if(timer)clearInterval(timer);const n=Number($('poll').value);if(n>0)timer=setInterval(()=>{if(!document.hidden)update()},n*1000);}
+function startTimer(){if(timer)clearInterval(timer);const n=Number($('poll').value);if(n>0)timer=setInterval(()=>{if(!document.hidden&&!busy)update();},n*1000);}
 async function scan(){
- const symbols=[...new Set($('watch').value.toUpperCase().split(',').map(x=>x.trim()).filter(x=>/^[A-Z.]{1,8}$/.test(x)))].slice(0,5);$('topCalls').textContent='กำลังโหลด…';$('topPuts').textContent='กำลังโหลด…';const rows=[];
+ if(busy){log('กำลังอัปเดตข้อมูลหลัก กรุณารอสักครู่');return;}
+ const symbols=[...new Set($('watch').value.toUpperCase().split(',').map(x=>x.trim()).filter(x=>/^[A-Z.]{1,8}$/.test(x)))].slice(0,5);
+ $('topCalls').textContent='กำลังโหลด…';$('topPuts').textContent='กำลังโหลด…';const rows=[];
  for(const s of symbols){try{const x=await getQuote(s);rows.push({s,dp:x.q.dp});}catch(e){rows.push({s,error:errText(e)});}}
- const good=rows.filter(x=>Number.isFinite(x.dp)),render=(arr,cl)=>arr.length?arr.map((x,i)=>'<div class="status"><b>'+(i+1)+'. '+x.s+'</b> <span class="'+cl+'">'+(x.dp>0?'+':'')+x.dp.toFixed(2)+'%</span></div>').join(''):'ไม่มีรายการ';
+ const good=rows.filter(x=>Number.isFinite(x.dp));
+ const render=(arr,cl)=>arr.length?arr.map((x,i)=>'<div class="status"><b>'+(i+1)+'. '+x.s+'</b> <span class="'+cl+'">'+(x.dp>0?'+':'')+x.dp.toFixed(2)+'%</span></div>').join(''):'ไม่มีรายการ';
  $('topCalls').innerHTML=render(good.filter(x=>x.dp>0).sort((a,b)=>b.dp-a.dp).slice(0,5),'green');$('topPuts').innerHTML=render(good.filter(x=>x.dp<0).sort((a,b)=>a.dp-b.dp).slice(0,5),'red');
  const failed=rows.filter(x=>x.error);if(failed.length)log('Scanner บางตัวไม่ผ่าน: '+failed.map(x=>x.s+' '+x.error).join(' | '));
 }
-// Black-Scholes estimate
 function erf(x){const sign=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return sign*y;}
-function N(x){return .5*(1+erf(x/Math.sqrt(2)))}function pdf(x){return Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI)}
+function N(x){return .5*(1+erf(x/Math.sqrt(2)));}function pdf(x){return Math.exp(-.5*x*x)/Math.sqrt(2*Math.PI);}
 function optionCalc(){
  const type=$('optType').value,S=+$('spot').value,K=+$('strike').value,prem=+$('premium').value,vol=+$('iv').value/100,T=+$('days').value/365,r=+$('rate').value/100,qty=Math.max(1,Math.floor(+$('contracts').value||1)),fees=+$('fees').value||0;
- if(!(S>0&&K>0&&vol>0&&T>0)){ $('optionResult').textContent='กรุณากรอกราคาหุ้น Strike, IV และวันหมดอายุให้ครบ';return;}
+ if(!(S>0&&K>0&&vol>0&&T>0)){$('optionResult').textContent='กรุณากรอกราคาหุ้น Strike, IV และวันหมดอายุให้ครบ';return;}
  const root=Math.sqrt(T),d1=(Math.log(S/K)+(r+.5*vol*vol)*T)/(vol*root),d2=d1-vol*root,disc=Math.exp(-r*T);let value,delta,theta;
  if(type==='CALL'){value=S*N(d1)-K*disc*N(d2);delta=N(d1);theta=(-S*pdf(d1)*vol/(2*root)-r*K*disc*N(d2))/365;}
  else{value=K*disc*N(-d2)-S*N(-d1);delta=N(d1)-1;theta=(-S*pdf(d1)*vol/(2*root)+r*K*disc*N(-d2))/365;}
@@ -231,12 +281,17 @@ function optionCalc(){
  $('be').textContent='$'+be.toFixed(2);$('delta').textContent=delta.toFixed(3);$('gamma').textContent=gamma.toFixed(4);$('theta').textContent='$'+theta.toFixed(4);$('vega').textContent='$'+vega.toFixed(4);$('theory').textContent='$'+value.toFixed(3);
  $('optionResult').innerHTML='มูลค่า Intrinsic: $'+intrinsic.toFixed(3)+'<br>มูลค่า Time โดยประมาณ: $'+extrinsic.toFixed(3)+'<br>ต้นทุนโดยประมาณรวมค่าธรรมเนียม: $'+cost.toFixed(2)+'<br>'+(diff===null?'':'ทฤษฎีเทียบ Premium: <b class="'+(diff>=0?'green':'red')+'">'+(diff>=0?'+':'')+'$'+diff.toFixed(3)+' ต่อหุ้น</b><br>')+'ค่าทฤษฎีไม่ใช่ราคาที่ซื้อขายได้จริง';
 }
-$('save').onclick=()=>{const k=keys();if(!k.fh&&!k.td){log('กรุณาใส่ API Key อย่างน้อยหนึ่งแหล่ง');return;}if(k.fh)sessionStorage.setItem(STORE.fh,k.fh);if(k.td)sessionStorage.setItem(STORE.td,k.td);log('บันทึก Key ใน session ของเบราว์เซอร์แล้ว',true);startTimer();};
-$('test').onclick=test;$('refresh').onclick=update;$('clear').onclick=()=>{sessionStorage.removeItem(STORE.fh);sessionStorage.removeItem(STORE.td);$('fhKey').value='';$('tdKey').value='';waitSignal('ลบ API Keys แล้ว');log('ลบ API Keys จาก session นี้แล้ว');};
-$('symbol').onchange=update;$('poll').onchange=startTimer;$('scan').onclick=scan;$('analyzeOption').onclick=optionCalc;$('chartSymbol').onchange=chart;$('interval').onchange=chart;
+$('save').onclick=()=>{
+ const k=keys();if(!k.fh&&!k.td){log('กรุณาใส่ API Key อย่างน้อยหนึ่งแหล่ง');return;}
+ if(k.fh)sessionStorage.setItem(STORE.fh,k.fh);if(k.td)sessionStorage.setItem(STORE.td,k.td);
+ quoteCache.clear();candleCache.clear();log('บันทึก Key ใน session ของเบราว์เซอร์แล้ว',true);startTimer();
+};
+$('test').onclick=test;$('refresh').onclick=update;
+$('clear').onclick=()=>{sessionStorage.removeItem(STORE.fh);sessionStorage.removeItem(STORE.td);$('fhKey').value='';$('tdKey').value='';quoteCache.clear();candleCache.clear();waitSignal('ลบ API Keys แล้ว');log('ลบ API Keys จาก session นี้แล้ว');};
+$('symbol').onchange=()=>{quoteCache.clear();candleCache.clear();update();};$('poll').onchange=startTimer;$('scan').onclick=scan;$('analyzeOption').onclick=optionCalc;$('chartSymbol').onchange=chart;$('interval').onchange=chart;
 $('fhKey').value=sessionStorage.getItem(STORE.fh)||'';$('tdKey').value=sessionStorage.getItem(STORE.td)||'';
-chart();session();log('พร้อมใช้งาน · เลือกผู้ให้บริการและใส่ Key แล้วกดทดสอบ API แยกแหล่ง');
-if(keys().fh||keys().td){test();}
+chart();session();log('พร้อมใช้งาน · เลือกแหล่งข้อมูล ใส่ Key แล้วกดทดสอบ API');
+if(keys().fh||keys().td)test();
 </script>
 </body>
 </html>
