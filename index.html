@@ -1,10 +1,11 @@
+```html
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d18">
-<title>OPTIONS DESK PRO V37.5</title>
+<title>OPTIONS DESK PRO V38</title>
 <style>
 :root{--bg:#080d18;--panel:#111a2b;--panel2:#19253b;--line:#293b59;--text:#e8eef9;--muted:#91a1bb;--green:#20d69a;--red:#ff6277;--yellow:#f6c65b;--blue:#63a7ff;--purple:#c58bff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3152 0,var(--bg) 55%);color:var(--text);font:14px system-ui,-apple-system,sans-serif}header{padding:18px;background:#101a2cee;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}h1{font-size:22px;margin:0 0 5px}h2{font-size:16px;margin:0 0 13px}main{max-width:1300px;margin:auto;padding:12px;display:grid;gap:12px}.panel{background:linear-gradient(145deg,#121d30,#0e1727);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0;box-shadow:0 8px 28px #0003}.sub,.small{color:var(--muted);font-size:12px;line-height:1.7}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metric{background:var(--panel2);border:1px solid #253752;border-radius:11px;padding:12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}input,select,button{background:#0c1525;border:1px solid #344764;color:var(--text);padding:11px;border-radius:9px;font:inherit;min-width:0}input{width:100%}button{cursor:pointer;transition:.18s}button:hover{filter:brightness(1.2);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:#1c5fb5;border-color:#327bd7}.danger{background:#542333;border-color:#9c4055}.field{flex:1;min-width:130px}label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.pill{border:1px solid var(--line);border-radius:22px;padding:6px 10px;font-size:11px;color:var(--muted)}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#758197}.dot.ok{background:var(--green);box-shadow:0 0 12px var(--green)}.dot.bad{background:var(--red)}.dot.wait{background:var(--yellow);animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.35;box-shadow:0 0 12px var(--yellow)}}.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}.purple{color:var(--purple)}#chart{width:100%;height:310px;display:block;background:#091321;border-radius:10px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:500}.signalbox{padding:16px;border:1px solid var(--line);border-radius:12px;background:#182236;position:relative;overflow:hidden}.signalbox.call{border-color:#167d61;background:#0c2925}.signalbox.put{border-color:#984052;background:#2a151f}.signal{font-size:27px;font-weight:850;letter-spacing:.5px}.signalbox.call:after,.signalbox.put:after{content:"";position:absolute;inset:0;pointer-events:none;animation:scan 2.5s linear infinite;background:linear-gradient(110deg,transparent 35%,#ffffff0c 50%,transparent 65%)}@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(100%)}}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button.active{background:#1c5fb5;border-color:#327bd7}.warn{border-left:3px solid var(--yellow);padding-left:10px}.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#25344d;color:var(--muted)}.positive{color:var(--green)}.negative{color:var(--red)}.tradecard{border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0}.muted{color:var(--muted)}@media(max-width:700px){header{position:relative}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:16px}#chart{height:250px}}
@@ -12,7 +13,7 @@
 </head>
 <body>
 <header>
- <h1>OPTIONS DESK PRO <span class="blue">V37.5</span></h1>
+ <h1>OPTIONS DESK PRO <span class="blue">V38</span></h1>
  <div class="sub">Pre-market / Regular / After-hours · Multi-timeframe · VWAP / EMA / RSI / ATR · Options indicative · Paper simulator</div>
  <div class="row" style="margin-top:11px"><span><i id="dot" class="dot"></i> <span id="conn">ยังไม่เชื่อมต่อ</span></span><span class="pill" id="market">ตรวจสอบตลาด</span><span class="pill" id="clock">-- ET</span><span class="pill">IEX stock feed</span><span class="pill" id="age">ข้อมูลยังไม่มา</span></div>
 </header>
@@ -89,14 +90,23 @@
  <div class="grid"><div><label>แจ้งเมื่อราคาสูงกว่า</label><input id="alertHigh" type="number" step=".01"></div><div><label>แจ้งเมื่อต่ำกว่า</label><input id="alertLow" type="number" step=".01"></div></div>
  <div class="row" style="margin-top:10px"><button id="alertOn" class="primary">ตั้งแจ้งเตือน</button><button id="alertOff">ปิดแจ้งเตือน</button><button id="notifyPermission">อนุญาต Notification</button></div><p id="alertMsg" class="small">ทำงานเฉพาะเมื่อเปิดหน้าเว็บอยู่</p>
 </section>
+
+<section class="panel" id="newsPanel">
+ <h2>12. ข่าวล่าสุดของหุ้นที่เลือก</h2>
+ <div class="row"><button id="loadNews" class="primary">โหลดข่าวล่าสุด</button><span class="small" id="newsStatus">ต้องเชื่อมต่อ Alpaca ก่อน</span></div>
+ <div id="newsList" class="small" style="margin-top:10px">ข่าวจะแสดงเมื่อ API Key มีสิทธิ์เข้าถึง News endpoint</div>
+ <p class="small warn yellow">ข่าวจาก Alpaca อาจมีข้อจำกัดตามสิทธิ์บัญชีและความครอบคลุม ไม่ใช่ฟีดข่าวทั้งหมดของตลาด และข่าวไม่ใช่สัญญาณซื้อขายโดยลำพัง</p>
+</section>
+
 <section class="panel">
  <h2>11. สถานะระบบ / Debug</h2>
  <div class="grid"><div class="metric"><small>WebSocket</small><strong id="wsState">OFF</strong></div><div class="metric"><small>Authentication</small><strong id="authState">WAIT</strong></div><div class="metric"><small>Subscription</small><strong id="subState">WAIT</strong></div><div class="metric"><small>History</small><strong id="histState">WAIT</strong></div></div>
  <div class="metric" style="margin-top:9px"><small>ข้อความล่าสุด</small><strong id="debug" style="font-size:13px">ยังไม่มี</strong></div>
- <p class="small warn yellow">V37.5 เป็นเครื่องมือวิเคราะห์และจำลองเท่านั้น ไม่ได้ผ่านการรับรองสำหรับเงินจริง ไม่มีการส่งคำสั่งซื้อขายอัตโนมัติ และไม่มีระบบคาดการณ์ที่แม่นยำ 100%</p>
+ <p class="small warn yellow">V38 เป็นเครื่องมือวิเคราะห์และจำลองเท่านั้น ไม่มีการส่งคำสั่งซื้อขายจริงหรือรับประกันความแม่นยำ 100% · ข่าวและข้อมูล Options ขึ้นกับสิทธิ์ API</p>
 </section>
 </main>
 <script>
+/* OPTIONS DESK PRO V38 — single-file build based on V37.5, with Alpaca News panel */
 "use strict";
 const $=id=>document.getElementById(id);
 const S={key:"",secret:"",ws:null,manual:true,auth:false,sub:false,symbol:"SPY",bars:[],lastTrade:0,lastPrice:null,retry:0,retryTimer:null,authTimer:null,historyJobs:{},optionBusy:false,paper:null,paperLog:[],paperTotal:0,alerts:{hi:null,lo:null,hiHit:false,loHit:false}};
@@ -146,7 +156,9 @@ async function loadExpiries(){
   const r=await fetch(u,{headers:headers()}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||j.error||"Contracts HTTP "+r.status);
   const dates=[...new Set((j.option_contracts||j.contracts||[]).map(x=>x.expiration_date).filter(Boolean))].sort();el.innerHTML="";
   if(!dates.length){el.innerHTML="<option value=''>ไม่พบวันหมดอายุ</option>";$("optStatus").textContent="ไม่พบวันหมดอายุที่ Active สำหรับสัญลักษณ์นี้";return;}
-  dates.forEach(d=>{const o=document.createElement("option");o.value=d;o.textContent=d;el.appendChild(o);});
+  dates.forEach(d=>el.add(new Option(d,d)));el.value=dates.includes(previous)?previous:dates[0];$("optStatus").textContent=`พบวันหมดอายุ ${dates.length} วัน · เลือก ${el.value}`;
+ }catch(e){el.innerHTML="<option value=''>โหลดวันหมดอายุไม่สำเร็จ</option>";$("optStatus").textContent="Contracts: "+errorText(e);}
+}{const o=document.createElement("option");o.value=d;o.textContent=d;el.appendChild(o);});
   if(dates.includes(previous))el.value=previous;setDebug("โหลดวันหมดอายุ "+dates.length+" วัน");
  }catch(e){el.innerHTML="<option value=''>โหลดไม่สำเร็จ</option>";$("optStatus").textContent=errorText(e);setDebug("Expiry: "+errorText(e));}
 }
@@ -223,12 +235,38 @@ function closePaper(){
 }
 function exportPaper(){
  const rows=[["closed_at","symbol","contract","side","qty","entry_premium","exit_premium","fees_usd","gross_pnl_usd","net_pnl_usd","setup"]];
- for(const x of S.paperLog.slice().reverse())rows.push([x.closedAt,x.symbol,x.contract,x.side,x.qty,x.entry,x.exit,x.fees,x.gross,x.net,x.setup]);
+ for(const x of S.paperLog.slice().reverse())rows.push([x.closedAt,x.symbol,x.contract,x.side,x.qty,x.entry,x.exit,x.fees,x.gross,x.net,x.setup]);ct,x.side,x.qty,x.entry,x.exit,x.fees,x.gross,x.net,x.setup]);
  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="options_desk_paper_trades.csv";a.click();URL.revokeObjectURL(url);
 }
 function clearPaper(){if(!confirm("ลบประวัติ Paper Trade ทั้งหมดจากเบราว์เซอร์เครื่องนี้หรือไม่?"))return;S.paper=null;S.paperLog=[];savePaper();renderPaper();}
 function checkAlerts(p){let hit=[];if(S.alerts.hi!==null&&!S.alerts.hiHit&&p>=S.alerts.hi){S.alerts.hiHit=true;hit.push("สูงกว่า "+S.alerts.hi);}if(S.alerts.lo!==null&&!S.alerts.loHit&&p<=S.alerts.lo){S.alerts.loHit=true;hit.push("ต่ำกว่า "+S.alerts.lo);}if(hit.length){$("alertMsg").textContent=hit.join(" / ");if("Notification"in window&&Notification.permission==="granted")new Notification("Options Desk "+S.symbol,{body:hit.join(" / ")});}}
+$("loadNews").onclick=loadNews;
+async function loadNews(){
+ const box=$("newsList"),status=$("newsStatus");
+ if(!S.key||!S.secret){status.textContent="ยังไม่ได้เชื่อมต่อ";box.textContent="กรุณาเชื่อมต่อ Alpaca ก่อน";return;}
+ status.textContent="กำลังโหลดข่าว...";
+ box.textContent="กำลังเรียกข้อมูลข่าวจาก Alpaca";
+ try{
+  const u=new URL("https://data.alpaca.markets/v1beta1/news");
+  u.search=new URLSearchParams({symbols:S.symbol,limit:"10",sort:"desc"});
+  const r=await fetch(u.toString(),{headers:headers()});
+  const j=await r.json();
+  if(!r.ok)throw Error(j.message||"HTTP "+r.status);
+  const items=Array.isArray(j.news)?j.news:[];
+  if(!items.length){status.textContent="ไม่พบข่าว";box.textContent="ไม่พบข่าวสำหรับ "+S.symbol+" หรือบัญชีไม่มีสิทธิ์เข้าถึงข้อมูลข่าว";return;}
+  box.innerHTML=items.map(n=>{
+   const title=String(n.headline||"ไม่มีหัวข้อ").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   const summary=String(n.summary||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   const source=String(n.source||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+   const date=n.created_at?new Date(n.created_at).toLocaleString():"เวลาไม่ระบุ";
+   const url=typeof n.url==="string"&&/^https?:\/\//i.test(n.url)?n.url:"";
+   return `<article class="tradecard"><div class="muted">${date} · ${source}</div><strong>${title}</strong>${summary?`<p>${summary}</p>`:""}${url?`<a href="${url}" target="_blank" rel="noopener noreferrer">อ่านข่าวต้นฉบับ ↗</a>`:""}</article>`;
+  }).join("");
+  status.textContent=`ข่าว ${items.length} รายการ · ${S.symbol}`;
+ }catch(e){status.textContent="โหลดข่าวไม่สำเร็จ";box.textContent="News API: "+errorText(e)+" · ตรวจสิทธิ์บัญชี Alpaca และลองใหม่";}
+}
+
 $("connect").onclick=connect;$("disconnect").onclick=()=>{disconnect(true);S.key="";S.secret="";$("key").value="";$("secret").value="";};$("reload").onclick=()=>loadHistory(S.symbol);$("symbol").onchange=e=>{const old=S.symbol,sym=e.target.value;if(S.ws&&S.ws.readyState===1&&S.auth){S.ws.send(JSON.stringify({action:"unsubscribe",trades:[old],quotes:[old],bars:[old]}));S.ws.send(JSON.stringify({action:"subscribe",trades:[sym],quotes:[sym],bars:[sym]}));}S.symbol=sym;S.bars=[];S.lastTrade=0;S.lastQuote=0;S.lastPrice=null;$("price").textContent="--";$("bars").textContent="0";$("expiry").innerHTML="<option value=''>กำลังโหลดวันหมดอายุ</option>";loadHistory(sym);loadExpiries();};$("loadOptions").onclick=loadOptions;$("calc").onclick=calc;$("paperOpen").onclick=openPaper;$("paperClose").onclick=closePaper;$("paperExit").oninput=updatePaper;$("paperExport").onclick=exportPaper;$("paperClear").onclick=clearPaper;
 $("alertOn").onclick=()=>{const h=$("alertHigh").value,l=$("alertLow").value;if(h!==""&&!(+h>0)||l!==""&&!(+l>0)){alert("ระดับราคาไม่ถูกต้อง");return;}S.alerts={hi:h===""?null:+h,lo:l===""?null:+l,hiHit:false,loHit:false};$("alertMsg").textContent="ตั้งการแจ้งเตือนแล้ว";};$("alertOff").onclick=()=>{S.alerts={hi:null,lo:null,hiHit:false,loHit:false};$("alertMsg").textContent="ปิดการแจ้งเตือนแล้ว";};$("notifyPermission").onclick=async()=>{if(!("Notification"in window)){alert("เบราว์เซอร์ไม่รองรับ Notification");return;}$("alertMsg").textContent="Notification: "+await Notification.requestPermission();};
 loadPaper();
