@@ -93,7 +93,7 @@ footer{padding:12px 3px 30px;color:var(--muted);font-size:10px}
   <div class="field" style="max-width:150px">
    <label>Stock Feed</label>
    <select id="stockFeed">
-    <option value="iex">IEX</option>
+    <option value="iex" selected>IEX</option>
     <option value="sip">SIP</option>
    </select>
   </div>
@@ -101,7 +101,7 @@ footer{padding:12px 3px 30px;color:var(--muted);font-size:10px}
   <button id="disconnectBtn">ตัดการเชื่อมต่อ</button>
  </div>
  <div class="status" id="connectionMsg">กรุณาเชื่อมต่อ Worker ก่อน</div>
- <p class="note">API Key และ Secret ต้องเก็บใน Cloudflare Worker Secrets เท่านั้น ห้ามใส่ใน HTML หรือ GitHub Pages</p>
+ <p class="note">ระบบจะใช้ IEX เป็นค่าเริ่มต้นชั่วคราว API Key และ Secret ต้องเก็บใน Cloudflare Worker Secrets เท่านั้น ห้ามใส่ใน HTML หรือ GitHub Pages</p>
 </section>
 
 <section>
@@ -382,6 +382,8 @@ const state={
  lastQuoteTime:null,
  lastVolumeTradeTime:null,
  lastAlert:"",
+ lastPollError:"",
+ lastPollErrorAt:0,
  paper:{cash:10000,pl:0,position:null,history:[]},
  journal:[],
  lastPrice:null,
@@ -399,6 +401,7 @@ const num=v=>{
 const money=v=>Number.isFinite(v)?"$"+v.toFixed(2):"--";
 const pct=v=>Number.isFinite(v)?v.toFixed(2)+"%":"--";
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):"--";
+
 const set=(id,v)=>{
  if($(id))$(id).textContent=String(v);
 };
@@ -424,6 +427,12 @@ function apiUrl(path){
  return state.base.replace(/\/+$/,"")+path;
 }
 
+// ล็อก Stock Feed เป็น IEX ชั่วคราว
+function getStockFeed(){
+ $("stockFeed").value="iex";
+ return "iex";
+}
+
 async function api(path){
  if(!state.base)throw Error("ยังไม่ได้กำหนด Worker URL");
 
@@ -441,15 +450,22 @@ async function api(path){
   set("apiLatency",state.lastLatency+" ms");
 
   let d;
-  try{d=await res.json()}
-  catch{throw Error("Worker ส่งข้อมูลไม่ใช่ JSON")}
+  try{
+   d=await res.json();
+  }catch{
+   throw Error("Worker ส่งข้อมูลไม่ใช่ JSON");
+  }
 
   if(!res.ok){
-   throw Error(
-    d.error||
-    d.hint||
-    "Worker HTTP "+res.status
-   );
+   const message=[
+    d.error||"Worker Request Failed",
+    d.hint||"",
+    "HTTP "+res.status,
+    d.stage||"",
+    d.feed?"Feed: "+d.feed:""
+   ].filter(Boolean).join(" · ");
+
+   throw Error(message);
   }
 
   return d;
@@ -762,7 +778,6 @@ function renderIndicators(bars,x){
    "BEARISH":"SIDEWAYS"
  );
 }
-
 function updateLiveCandle(price,trade){
  if(!state.bars.length||!Number.isFinite(price))return;
 
@@ -854,8 +869,6 @@ function updateLiveCandle(price,trade){
   update(state.lines.vwap,x.vwap);
 
   renderIndicators(state.bars,x);
-
-  // ปรับแผนตามแท่งล่าสุด โดยใช้ MTF ที่โหลดล่าสุด
   buildPlan();
  }
 
@@ -902,7 +915,7 @@ async function loadBars(){
 
  const symbol=$("symbol").value;
  const tf=$("timeframe").value;
- const feed=$("stockFeed").value;
+ const feed=getStockFeed();
  const limit=$("barLimit").value;
 
  const d=await api(
@@ -914,14 +927,17 @@ async function loadBars(){
   throw Error("Worker ส่ง Symbol ไม่ตรงกับที่เลือก");
  }
 
- if(d.feed!==feed){
-  throw Error("Feed ที่ได้รับไม่ตรงกับ Feed ที่เลือก");
+ if(String(d.feed).toLowerCase()!==feed){
+  throw Error("Feed ที่ได้รับไม่ตรงกับ Feed ที่เลือก: "+d.feed);
  }
 
  const bars=validBars(d.bars);
 
  if(bars.length<50){
-  throw Error("แท่งราคาน้อยกว่า 50 แท่ง");
+  throw Error(
+   "แท่งราคาน้อยกว่า 50 แท่ง ("+bars.length+
+   ") · ลองเลือก 500 แท่งหรือเปลี่ยน Timeframe"
+  );
  }
 
  state.bars=bars;
@@ -953,7 +969,7 @@ async function loadBars(){
  set(
   "connectionMsg",
   "โหลดแท่งราคา "+bars.length+" แท่ง · "+
-  symbol+" · "+tf+" · "+feed
+  symbol+" · "+tf+" · "+feed.toUpperCase()
  );
 
  log("โหลด Bars "+symbol+" สำเร็จ");
@@ -961,7 +977,7 @@ async function loadBars(){
 
 async function loadMTF(){
  const symbol=$("symbol").value;
- const feed=$("stockFeed").value;
+ const feed=getStockFeed();
  const tfs=["1Min","5Min","15Min","1Hour"];
 
  const results=await Promise.all(tfs.map(async tf=>{
@@ -971,7 +987,8 @@ async function loadMTF(){
     "?timeframe="+tf+"&limit=100&feed="+feed
    );
 
-   if(d.symbol!==symbol||d.feed!==feed){
+   if(d.symbol!==symbol||
+      String(d.feed).toLowerCase()!==feed){
     throw Error("Symbol/Feed ไม่ตรง");
    }
 
@@ -1146,6 +1163,7 @@ function clearPlan(reason){
 
  set("confirmStatus","ข้อมูลไม่ครบ");
 }
+
 async function pollLive(){
  if(!state.connected||state.busy||
     document.visibilityState==="hidden")return;
@@ -1154,14 +1172,15 @@ async function pollLive(){
 
  try{
   const symbol=$("symbol").value;
-  const feed=$("stockFeed").value;
+  const feed=getStockFeed();
 
   const d=await api(
    "/api/quote/"+encodeURIComponent(symbol)+
    "?feed="+feed
   );
 
-  if(d.symbol!==symbol||d.feed!==feed){
+  if(d.symbol!==symbol||
+     String(d.feed).toLowerCase()!==feed){
    throw Error("Live Quote Symbol/Feed ไม่ตรง");
   }
 
@@ -1220,8 +1239,18 @@ async function pollLive(){
 
  }catch(e){
   set("liveState","PRICE: ERROR");
-  set("chartStatus","ไม่สามารถยืนยันราคา Live ได้: "+e.message);
-  log("Live Poll: "+e.message);
+  set("chartStatus","Live Quote Error: "+e.message);
+
+  const now=Date.now();
+
+  if(
+   e.message!==state.lastPollError||
+   now-state.lastPollErrorAt>30000
+  ){
+   log("Live Poll: "+e.message);
+   state.lastPollError=e.message;
+   state.lastPollErrorAt=now;
+  }
 
  }finally{
   state.busy=false;
@@ -1246,7 +1275,6 @@ function stopLive(){
  state.pollTimer=null;
  set("debugPoll","หยุด");
 }
-
 async function loadOptions(){
  if(!state.connected){
   throw Error("ยังไม่ได้เชื่อมต่อ Worker");
@@ -1889,7 +1917,7 @@ async function connect(){
 
   set(
    "feedState",
-   "FEED: "+h.stockFeed+" · OPTIONS: "+h.optionsFeed
+   "FEED: IEX · OPTIONS: "+h.optionsFeed
   );
 
   await loadBars();
@@ -1897,7 +1925,7 @@ async function connect(){
 
   set(
    "connectionMsg",
-   "Worker เชื่อมต่อแล้ว · ตรวจสอบราคา Live ต่อเนื่อง"
+   "Worker เชื่อมต่อแล้ว · Stock Feed IEX · ตรวจสอบราคา Live ต่อเนื่อง"
   );
 
   log("Connected "+h.service);
@@ -1964,6 +1992,9 @@ function bindEvents(){
  };
 
  $("stockFeed").onchange=async()=>{
+  getStockFeed();
+  set("feedState","FEED: IEX · OPTIONS: indicative");
+
   if(state.connected){
    try{
     await loadBars();
@@ -2048,6 +2079,9 @@ function init(){
 
   $("workerUrl").value=state.base;
 
+  // บังคับ IEX เป็นค่าเริ่มต้น
+  $("stockFeed").value="iex";
+
   state.journal=JSON.parse(
    localStorage.getItem("v54journal")||"[]"
   );
@@ -2068,9 +2102,11 @@ function init(){
  log("OPTIONS DESK PRO V54 LIVE ULTIMATE READY");
 }
 
-document.addEventListener("DOMContentLoaded",init);</script>
+document.addEventListener("DOMContentLoaded",init);
+</script>
 </body>
 </html>
+
 
 
 
