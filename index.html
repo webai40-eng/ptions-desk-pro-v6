@@ -346,7 +346,7 @@ footer{padding:12px 3px 30px;color:var(--muted);font-size:10px}
   <div class="metric"><small>Live Poll</small><div class="val" id="debugPoll">หยุด</div></div>
   <div class="metric"><small>Last Error</small><div class="val" id="debugError">ไม่มี</div></div>
  </div>
- <div class="status" id="debugLog">OPTIONS DESK PRO V53 พร้อมเริ่มต้น</div>
+ <div class="status" id="debugLog">OPTIONS DESK PRO V53 LIVE ULTIMATE พร้อมเริ่มต้น</div>
 </section>
 
 <footer>
@@ -356,436 +356,989 @@ footer{padding:12px 3px 30px;color:var(--muted);font-size:10px}
 </footer>
 </main><script>
 "use strict";
+
 const $=id=>document.getElementById(id);
+
 const state={
  base:"",connected:false,bars:[],mtf:[],contracts:[],
  selected:null,plan:null,chart:null,candle:null,
  lines:{},pollTimer:null,autoTimer:null,busy:false,autoBusy:false,
- lastTradeTime:null,lastQuoteTime:null,lastAlert:"",
+ lastTradeTime:null,lastQuoteTime:null,lastVolumeTradeTime:null,
+ lastAlert:"",
  paper:{cash:10000,pl:0,position:null,history:[]},
- journal:[],lastPrice:null,lastLatency:0,chartBucket:null
+ journal:[],lastPrice:null,lastLatency:0,chartBucket:null,
+ previousBarClose:null
 };
+
 const num=v=>v===null||v===undefined||v===""?NaN:Number(v);
 const money=v=>Number.isFinite(v)?"$"+v.toFixed(2):"--";
 const pct=v=>Number.isFinite(v)?v.toFixed(2)+"%":"--";
 const fmt=v=>Number.isFinite(v)?v.toFixed(2):"--";
 const set=(id,v)=>{if($(id))$(id).textContent=String(v)};
-const log=s=>{
+
+function log(s){
  const el=$("debugLog");
  if(el)el.textContent=("["+new Date().toLocaleTimeString("th-TH")+"] "+s+"\n"+el.textContent).slice(0,5000);
-};
+}
+
 function errorMsg(e){
  const m=e?.message||String(e);
- set("debugError",m);set("connectionMsg",m);log("ERROR: "+m);
+ set("debugError",m);
+ set("connectionMsg",m);
+ log("ERROR: "+m);
 }
-function apiUrl(path){return state.base.replace(/\/+$/,"")+path}
+
+function apiUrl(path){
+ return state.base.replace(/\/+$/,"")+path;
+}
+
 async function api(path){
  if(!state.base)throw Error("ยังไม่ได้กำหนด Worker URL");
+
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),15000);
  const start=performance.now();
- const res=await fetch(apiUrl(path),{cache:"no-store"});
- state.lastLatency=Math.round(performance.now()-start);
- set("apiLatency",state.lastLatency+" ms");
- let d;
- try{d=await res.json()}catch{throw Error("Worker ส่งข้อมูลไม่ใช่ JSON")}
- if(!res.ok)throw Error(d.error||d.hint||"HTTP "+res.status);
- return d;
+
+ try{
+  const res=await fetch(apiUrl(path),{
+   cache:"no-store",
+   signal:controller.signal
+  });
+
+  state.lastLatency=Math.round(performance.now()-start);
+  set("apiLatency",state.lastLatency+" ms");
+
+  let d;
+  try{d=await res.json()}
+  catch{throw Error("Worker ส่งข้อมูลไม่ใช่ JSON")}
+
+  if(!res.ok)throw Error(d.error||d.hint||"HTTP "+res.status);
+  return d;
+
+ }catch(e){
+  if(e.name==="AbortError")throw Error("Worker ตอบสนองช้าเกิน 15 วินาที");
+  throw e;
+ }finally{
+  clearTimeout(timeout);
+ }
 }
+
 function validBars(raw){
  if(!Array.isArray(raw))return [];
+
  return raw.map(b=>({
-  t:b.t,o:num(b.o),h:num(b.h),l:num(b.l),c:num(b.c),v:num(b.v)||0
- })).filter(b=>b.t&&[b.o,b.h,b.l,b.c].every(Number.isFinite))
- .sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));
+  t:b.t,o:num(b.o),h:num(b.h),l:num(b.l),
+  c:num(b.c),v:num(b.v)||0
+ })).filter(b=>
+  b.t&&[b.o,b.h,b.l,b.c].every(Number.isFinite)
+ ).sort((a,b)=>Date.parse(a.t)-Date.parse(b.t));
 }
+
 function ema(values,n){
  const out=Array(values.length).fill(null);
  if(values.length<n)return out;
+
  const k=2/(n+1);
  let v=values.slice(0,n).reduce((a,b)=>a+b,0)/n;
  out[n-1]=v;
- for(let i=n;i<values.length;i++){v=values[i]*k+v*(1-k);out[i]=v}
+
+ for(let i=n;i<values.length;i++){
+  v=values[i]*k+v*(1-k);
+  out[i]=v;
+ }
  return out;
 }
+
 function rsi(values,n=14){
  const out=Array(values.length).fill(null);
  if(values.length<=n)return out;
+
  let g=0,l=0;
- for(let i=1;i<=n;i++){const d=values[i]-values[i-1];if(d>0)g+=d;else l-=d}
+
+ for(let i=1;i<=n;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)g+=d;
+  else l-=d;
+ }
+
  let ag=g/n,al=l/n;
  const val=()=>al===0?100:100-100/(1+ag/al);
  out[n]=val();
+
  for(let i=n+1;i<values.length;i++){
   const d=values[i]-values[i-1];
   ag=(ag*(n-1)+Math.max(d,0))/n;
   al=(al*(n-1)+Math.max(-d,0))/n;
   out[i]=val();
  }
+
  return out;
 }
+
 function atr(bars,n=14){
  const tr=bars.map((b,i)=>i===0?b.h-b.l:
-  Math.max(b.h-b.l,Math.abs(b.h-bars[i-1].c),Math.abs(b.l-bars[i-1].c)));
+  Math.max(
+   b.h-b.l,
+   Math.abs(b.h-bars[i-1].c),
+   Math.abs(b.l-bars[i-1].c)
+  )
+ );
+
  const out=Array(bars.length).fill(null);
  if(tr.length<n)return out;
+
  let v=tr.slice(0,n).reduce((a,b)=>a+b,0)/n;
  out[n-1]=v;
- for(let i=n;i<tr.length;i++){v=(v*(n-1)+tr[i])/n;out[i]=v}
+
+ for(let i=n;i<tr.length;i++){
+  v=(v*(n-1)+tr[i])/n;
+  out[i]=v;
+ }
  return out;
 }
+
 function indicators(bars){
  if(bars.length<50)return null;
- const c=bars.map(b=>b.c),e9=ema(c,9),e21=ema(c,21),e50=ema(c,50);
+
+ const c=bars.map(b=>b.c);
+ const e9=ema(c,9),e21=ema(c,21),e50=ema(c,50);
  const rr=rsi(c),aa=atr(bars);
+
  let pv=0,v=0;
  const vw=bars.map(b=>{
   const typical=(b.h+b.l+b.c)/3;
-  pv+=typical*b.v;v+=b.v;return v>0?pv/v:null;
+  pv+=typical*b.v;
+  v+=b.v;
+  return v>0?pv/v:null;
  });
+
  const i=bars.length-1;
  const avg=bars.slice(-21,-1).reduce((s,b)=>s+b.v,0)/20;
- return {e9:e9[i],e21:e21[i],e50:e50[i],rsi:rr[i],atr:aa[i],
-  vwap:vw[i],volRatio:avg>0?bars[i].v/avg:null,
-  e9s:e9,e21s:e21,e50s:e50,vws:vw};
+
+ return {
+  e9:e9[i],e21:e21[i],e50:e50[i],
+  rsi:rr[i],atr:aa[i],vwap:vw[i],
+  volRatio:avg>0?bars[i].v/avg:null,
+  e9s:e9,e21s:e21,e50s:e50,vws:vw
+ };
 }
-function chartTime(t){return Math.floor(Date.parse(t)/1000)}
+
+function chartTime(t){
+ return Math.floor(Date.parse(t)/1000);
+}
+
 function makeChart(){
  const host=$("chart");
- if(!host||!window.LightweightCharts)throw Error("โหลด Lightweight Charts ไม่สำเร็จ");
+
+ if(!host||!window.LightweightCharts)
+  throw Error("โหลด Lightweight Charts ไม่สำเร็จ");
+
  if(state.chart)return;
+
  state.chart=LightweightCharts.createChart(host,{
-  width:host.clientWidth,height:host.clientHeight,
-  layout:{background:{color:"#0a1626"},textColor:"#aabbd0"},
-  grid:{vertLines:{color:"#18283c"},horzLines:{color:"#18283c"}},
+  width:host.clientWidth,
+  height:host.clientHeight,
+  layout:{
+   background:{color:"#0a1626"},
+   textColor:"#aabbd0"
+  },
+  grid:{
+   vertLines:{color:"#18283c"},
+   horzLines:{color:"#18283c"}
+  },
   rightPriceScale:{borderColor:"#293d58"},
-  timeScale:{borderColor:"#293d58",timeVisible:true,secondsVisible:false},
+  timeScale:{
+   borderColor:"#293d58",
+   timeVisible:true,
+   secondsVisible:false
+  },
   crosshair:{mode:LightweightCharts.CrosshairMode.Normal}
  });
- state.candle=state.chart.addSeries(LightweightCharts.CandlestickSeries,{
-  upColor:"#20d6a0",downColor:"#ff647c",
-  borderUpColor:"#20d6a0",borderDownColor:"#ff647c",
-  wickUpColor:"#20d6a0",wickDownColor:"#ff647c"
- });
- const line=(color,width=2)=>state.chart.addSeries(LightweightCharts.LineSeries,{
-  color,lineWidth:width,priceLineVisible:false,lastValueVisible:true
- });
+
+ state.candle=state.chart.addSeries(
+  LightweightCharts.CandlestickSeries,{
+   upColor:"#20d6a0",
+   downColor:"#ff647c",
+   borderUpColor:"#20d6a0",
+   borderDownColor:"#ff647c",
+   wickUpColor:"#20d6a0",
+   wickDownColor:"#ff647c"
+  }
+ );
+
+ const line=(color,width=2)=>
+  state.chart.addSeries(LightweightCharts.LineSeries,{
+   color,lineWidth:width,
+   priceLineVisible:false,
+   lastValueVisible:true
+  });
+
  state.lines.e9=line("#55b8ff");
  state.lines.e21=line("#ffc45c");
  state.lines.e50=line("#d78dce");
  state.lines.vwap=line("#b99aff");
+
  for(const [key,color,title] of [
-  ["entry","#61aaff","ENTRY"],["tp1","#20d6a0","TP1"],
-  ["tp2","#20d6a0","TP2"],["sl","#ff647c","STOP LOSS"]
+  ["entry","#61aaff","ENTRY"],
+  ["tp1","#20d6a0","TP1"],
+  ["tp2","#20d6a0","TP2"],
+  ["sl","#ff647c","STOP LOSS"]
  ]){
   state.lines[key]=state.candle.createPriceLine({
-   price:1,color,lineWidth:2,lineStyle:LightweightCharts.LineStyle.Dashed,
-   axisLabelVisible:true,title
+   price:1,
+   color,
+   lineWidth:2,
+   lineStyle:LightweightCharts.LineStyle.Dashed,
+   axisLabelVisible:false,
+   lineVisible:false,
+   title
   });
  }
- new ResizeObserver(()=>{
-  if(state.chart)state.chart.applyOptions({width:host.clientWidth,height:host.clientHeight});
- }).observe(host);
+
+ if(window.ResizeObserver){
+  new ResizeObserver(()=>{
+   if(state.chart){
+    state.chart.applyOptions({
+     width:host.clientWidth,
+     height:host.clientHeight
+    });
+   }
+  }).observe(host);
+ }
 }
+
 function lineData(values,bars){
- return values.map((v,i)=>v===null?null:{time:chartTime(bars[i].t),value:v}).filter(Boolean);
+ return values.map((v,i)=>
+  v===null?null:{
+   time:chartTime(bars[i].t),
+   value:v
+  }
+ ).filter(Boolean);
 }
+
 function renderFullChart(bars,x){
  makeChart();
+
  state.candle.setData(bars.map(b=>({
-  time:chartTime(b.t),open:b.o,high:b.h,low:b.l,close:b.c
+  time:chartTime(b.t),
+  open:b.o,high:b.h,low:b.l,close:b.c
  })));
+
  state.lines.e9.setData(lineData(x.e9s,bars));
  state.lines.e21.setData(lineData(x.e21s,bars));
  state.lines.e50.setData(lineData(x.e50s,bars));
  state.lines.vwap.setData(lineData(x.vws,bars));
+
  state.chart.timeScale().fitContent();
 }
+
 function setPlanLines(plan){
- const vals={entry:plan?.entry,tp1:plan?.tp1,tp2:plan?.tp2,sl:plan?.sl};
+ const vals={
+  entry:plan?.entry,
+  tp1:plan?.tp1,
+  tp2:plan?.tp2,
+  sl:plan?.sl
+ };
+
  for(const k of Object.keys(vals)){
   const line=state.lines[k];
   if(!line)continue;
-  if(Number.isFinite(vals[k]))line.applyOptions({price:vals[k],axisLabelVisible:true});
-  else line.applyOptions({axisLabelVisible:false});
+
+  if(Number.isFinite(vals[k])){
+   line.applyOptions({
+    price:vals[k],
+    axisLabelVisible:true,
+    lineVisible:true
+   });
+  }else{
+   line.applyOptions({
+    axisLabelVisible:false,
+    lineVisible:false
+   });
+  }
  }
 }
+
+function updatePriceChange(price){
+ const previous=state.bars.length>=2?
+  state.bars[state.bars.length-2].c:null;
+
+ if(Number.isFinite(previous)&&previous>0){
+  const change=(price-previous)/previous*100;
+  set("priceChange",pct(change));
+  $("priceChange").className="val "+(change>=0?"green":"red");
+ }else{
+  set("priceChange","--");
+ }
+}
+
 function updateLiveCandle(price,trade){
  if(!state.bars.length||!Number.isFinite(price))return;
+
  const tf=$("timeframe").value;
- const seconds={ "1Min":60,"5Min":300,"15Min":900,"30Min":1800,"1Hour":3600 }[tf]||300;
+ const seconds={
+  "1Min":60,"5Min":300,"15Min":900,
+  "30Min":1800,"1Hour":3600
+ }[tf]||300;
+
  const stamp=trade?.timestamp||new Date().toISOString();
  const epoch=Math.floor(Date.parse(stamp)/1000);
  if(!Number.isFinite(epoch))return;
+
  const bucket=Math.floor(epoch/seconds)*seconds;
- const time=bucket;
  let last=state.bars[state.bars.length-1];
  const lastBucket=Math.floor(chartTime(last.t)/seconds)*seconds;
+ const tradeTime=String(trade?.timestamp||"");
+ const tradeSize=Math.max(0,num(trade?.size)||0);
+ const isNewTrade=tradeTime&&tradeTime!==state.lastVolumeTradeTime;
+
  if(bucket<lastBucket)return;
+
  if(bucket>lastBucket){
   const d=new Date(bucket*1000).toISOString();
-  last={t:d,o:price,h:price,l:price,c:price,v:num(trade?.size)||0};
+
+  last={
+   t:d,o:price,h:price,l:price,c:price,
+   v:tradeSize
+  };
+
   state.bars.push(last);
+
   const limit=Math.max(100,num($("barLimit").value)||200);
-  if(state.bars.length>limit)state.bars=state.bars.slice(-limit);
+  if(state.bars.length>limit)
+   state.bars=state.bars.slice(-limit);
+
  }else{
-  last.h=Math.max(last.h,price);last.l=Math.min(last.l,price);last.c=price;
-  if(Number.isFinite(num(trade?.size)))last.v+=num(trade.size);
+  last.h=Math.max(last.h,price);
+  last.l=Math.min(last.l,price);
+  last.c=price;
+
+  if(isNewTrade)last.v+=tradeSize;
  }
+
+ if(isNewTrade)state.lastVolumeTradeTime=tradeTime;
+
  state.chartBucket=bucket;
- state.candle.update({time,open:last.o,high:last.h,low:last.l,close:last.c});
+
+ state.candle.update({
+  time:bucket,
+  open:last.o,
+  high:last.h,
+  low:last.l,
+  close:last.c
+ });
+
  const x=indicators(state.bars);
+
  if(x){
   const t=chartTime(last.t);
-  const update=(series,value)=>{if(Number.isFinite(value))series.update({time:t,value})};
-  update(state.lines.e9,x.e9);update(state.lines.e21,x.e21);
-  update(state.lines.e50,x.e50);update(state.lines.vwap,x.vwap);
+
+  const update=(series,value)=>{
+   if(Number.isFinite(value))
+    series.update({time:t,value});
+  };
+
+  update(state.lines.e9,x.e9);
+  update(state.lines.e21,x.e21);
+  update(state.lines.e50,x.e50);
+  update(state.lines.vwap,x.vwap);
+
   renderIndicators(state.bars,x);
+
+  // คำนวณแผนใหม่จากแท่งล่าสุด โดยใช้ MTF ล่าสุดที่โหลดได้
+  buildPlan();
  }
+
  set("lastPrice",money(price));
- set("chartStatus","LIVE POLLING · "+new Date().toLocaleTimeString("th-TH"));
+ updatePriceChange(price);
+ set(
+  "chartStatus",
+  "LIVE POLLING · "+new Date().toLocaleTimeString("th-TH")
+ );
 }
+
 function renderIndicators(bars,x){
- set("ema9",money(x.e9));set("ema21",money(x.e21));
- set("ema50",money(x.e50));set("vwap",money(x.vwap));
- set("rsi",fmt(x.rsi));set("atr",money(x.atr));
- set("volumeRatio",Number.isFinite(x.volRatio)?x.volRatio.toFixed(2)+"x":"--");
+ set("ema9",money(x.e9));
+ set("ema21",money(x.e21));
+ set("ema50",money(x.e50));
+ set("vwap",money(x.vwap));
+ set("rsi",fmt(x.rsi));
+ set("atr",money(x.atr));
+
+ set(
+  "volumeRatio",
+  Number.isFinite(x.volRatio)?x.volRatio.toFixed(2)+"x":"--"
+ );
+
  const c=bars.at(-1).c;
- set("trend",c>x.e9&&x.e9>x.e21&&x.e21>x.e50?"BULLISH":
-  c<x.e9&&x.e9<x.e21&&x.e21<x.e50?"BEARISH":"SIDEWAYS");
+
+ set(
+  "trend",
+  c>x.e9&&x.e9>x.e21&&x.e21>x.e50?"BULLISH":
+  c<x.e9&&x.e9<x.e21&&x.e21<x.e50?"BEARISH":"SIDEWAYS"
+ );
 }
+
 function calcSignal(bars,x){
- const b=bars.at(-1),bull=b.c>x.e9&&x.e9>x.e21&&x.e21>x.e50&&
-  b.c>x.vwap&&x.rsi>=52&&x.rsi<=72&&Number.isFinite(x.volRatio)&&x.volRatio>=0.8;
- const bear=b.c<x.e9&&x.e9<x.e21&&x.e21<x.e50&&
-  b.c<x.vwap&&x.rsi>=28&&x.rsi<=48&&Number.isFinite(x.volRatio)&&x.volRatio>=0.8;
- return {direction:bull?"CALL":bear?"PUT":"WAIT",
- reasons:["EMA "+(b.c>x.e9&&x.e9>x.e21?"ขึ้น":b.c<x.e9&&x.e9<x.e21?"ลง":"ไม่เรียง"),
- "VWAP "+(b.c>x.vwap?"เหนือ":"ใต้"),"RSI "+fmt(x.rsi),
- "Volume "+fmt(x.volRatio)]};
+ const b=bars.at(-1);
+
+ const bull=
+  b.c>x.e9&&x.e9>x.e21&&x.e21>x.e50&&
+  b.c>x.vwap&&x.rsi>=52&&x.rsi<=72&&
+  Number.isFinite(x.volRatio)&&x.volRatio>=0.8;
+
+ const bear=
+  b.c<x.e9&&x.e9<x.e21&&x.e21<x.e50&&
+  b.c<x.vwap&&x.rsi>=28&&x.rsi<=48&&
+  Number.isFinite(x.volRatio)&&x.volRatio>=0.8;
+
+ return {
+  direction:bull?"CALL":bear?"PUT":"WAIT",
+  reasons:[
+   "EMA "+(
+    b.c>x.e9&&x.e9>x.e21?"ขึ้น":
+    b.c<x.e9&&x.e9<x.e21?"ลง":"ไม่เรียง"
+   ),
+   "VWAP "+(b.c>x.vwap?"เหนือ":"ใต้"),
+   "RSI "+fmt(x.rsi),
+   "Volume "+fmt(x.volRatio)
+  ]
+ };
 }
+
 async function loadBars(){
  if(!state.connected)throw Error("ยังไม่ได้เชื่อมต่อ Worker");
- const symbol=$("symbol").value,tf=$("timeframe").value;
- const feed=$("stockFeed").value,limit=$("barLimit").value;
- const d=await api("/api/bars/"+encodeURIComponent(symbol)+
-  "?timeframe="+tf+"&limit="+limit+"&feed="+feed);
- if(d.symbol!==symbol)throw Error("Worker ส่ง Symbol ไม่ตรงกับที่เลือก");
- if(d.feed!==feed)throw Error("Feed ที่ได้รับไม่ตรงกับ Feed ที่เลือก");
+
+ const symbol=$("symbol").value;
+ const tf=$("timeframe").value;
+ const feed=$("stockFeed").value;
+ const limit=$("barLimit").value;
+
+ const d=await api(
+  "/api/bars/"+encodeURIComponent(symbol)+
+  "?timeframe="+tf+"&limit="+limit+"&feed="+feed
+ );
+
+ if(d.symbol!==symbol)
+  throw Error("Worker ส่ง Symbol ไม่ตรงกับที่เลือก");
+
+ if(d.feed!==feed)
+  throw Error("Feed ที่ได้รับไม่ตรงกับ Feed ที่เลือก");
+
  const bars=validBars(d.bars);
- if(bars.length<50)throw Error("แท่งราคาน้อยกว่า 50 แท่ง");
+
+ if(bars.length<50)
+  throw Error("แท่งราคาน้อยกว่า 50 แท่ง");
+
  state.bars=bars;
+ state.lastVolumeTradeTime=null;
+ state.previousBarClose=bars.length>=2?
+  bars[bars.length-2].c:null;
+
  const x=indicators(bars);
  if(!x)throw Error("คำนวณ Indicators ไม่สำเร็จ");
- renderFullChart(bars,x);renderIndicators(bars,x);
+
+ renderFullChart(bars,x);
+ renderIndicators(bars,x);
+
  set("debugBars",bars.length);
  set("dayHigh",money(Math.max(...bars.map(b=>b.h))));
  set("dayLow",money(Math.min(...bars.map(b=>b.l))));
- set("tradingViewLink","");
- $("tradingViewLink").href="https://www.tradingview.com/chart/?symbol="+encodeURIComponent(symbol);
+
+ // ตั้ง URL โดยไม่ล้างข้อความลิงก์
+ $("tradingViewLink").href=
+  "https://www.tradingview.com/chart/?symbol="+
+  encodeURIComponent(symbol);
+
  await loadMTF();
  buildPlan();
- set("connectionMsg","โหลดแท่งราคา "+bars.length+" แท่ง · "+symbol+" · "+tf+" · "+feed);
+
+ set(
+  "connectionMsg",
+  "โหลดแท่งราคา "+bars.length+" แท่ง · "+
+  symbol+" · "+tf+" · "+feed
+ );
+
  log("โหลด Bars "+symbol+" สำเร็จ");
 }
+
 async function loadMTF(){
- const symbol=$("symbol").value,feed=$("stockFeed").value;
+ const symbol=$("symbol").value;
+ const feed=$("stockFeed").value;
  const tfs=["1Min","5Min","15Min","1Hour"];
+
  const results=await Promise.all(tfs.map(async tf=>{
   try{
-   const d=await api("/api/bars/"+encodeURIComponent(symbol)+"?timeframe="+tf+"&limit=100&feed="+feed);
-   if(d.symbol!==symbol||d.feed!==feed)throw Error("Symbol/Feed ไม่ตรง");
-   const bars=validBars(d.bars),x=indicators(bars);
+   const d=await api(
+    "/api/bars/"+encodeURIComponent(symbol)+
+    "?timeframe="+tf+"&limit=100&feed="+feed
+   );
+
+   if(d.symbol!==symbol||d.feed!==feed)
+    throw Error("Symbol/Feed ไม่ตรง");
+
+   const bars=validBars(d.bars);
+   const x=indicators(bars);
+
    if(!x)throw Error("ข้อมูลไม่พอ");
+
    const c=bars.at(-1).c;
-   const trend=c>x.e9&&x.e9>x.e21&&x.e21>x.e50?"BULLISH":
-    c<x.e9&&x.e9<x.e21&&x.e21<x.e50?"BEARISH":"SIDEWAYS";
+
+   const trend=
+    c>x.e9&&x.e9>x.e21&&x.e21>x.e50?"BULLISH":
+    c<x.e9&&x.e9<x.e21&&x.e21<x.e50?"BEARISH":
+    "SIDEWAYS";
+
    return {tf,bars,x,last:bars.at(-1),trend};
-  }catch(e){return {tf,error:e.message,trend:"ERROR"}}
+
+  }catch(e){
+   return {tf,error:e.message,trend:"ERROR"};
+  }
  }));
+
  state.mtf=results;
+
  const good=results.filter(r=>r.bars);
  const bull=good.filter(r=>r.trend==="BULLISH").length;
  const bear=good.filter(r=>r.trend==="BEARISH").length;
- set("bullCount",bull+"/4");set("bearCount",bear+"/4");
- set("mtfBias",good.length===4?(bull>=3?"BULLISH":bear>=3?"BEARISH":"MIXED"):"INCOMPLETE");
+
+ set("bullCount",bull+"/4");
+ set("bearCount",bear+"/4");
+
+ set(
+  "mtfBias",
+  good.length===4?
+   (bull>=3?"BULLISH":bear>=3?"BEARISH":"MIXED"):
+   "INCOMPLETE"
+ );
+
  set("dataQuality",good.length+"/4 TF");
+
  $("mtfTable").innerHTML=results.map(r=>r.bars?
-  `<tr><td>${r.tf}</td><td>${money(r.last.c)}</td><td>${money(r.x.e9)}</td><td>${money(r.x.e21)}</td><td>${fmt(r.x.rsi)}</td><td>${r.trend}</td></tr>`:
-  `<tr><td>${r.tf}</td><td colspan="5">${r.error||"ERROR"}</td></tr>`).join("");
+  `<tr>
+   <td>${r.tf}</td>
+   <td>${money(r.last.c)}</td>
+   <td>${money(r.x.e9)}</td>
+   <td>${money(r.x.e21)}</td>
+   <td>${fmt(r.x.rsi)}</td>
+   <td>${r.trend}</td>
+  </tr>`:
+  `<tr><td>${r.tf}</td><td colspan="5">${r.error||"ERROR"}</td></tr>`
+ ).join("");
 }
+
 function buildPlan(){
- const bars=state.bars,x=indicators(bars);
- if(!x){clearPlan("ข้อมูลไม่เพียงพอ");return}
- const good=state.mtf.length===4&&state.mtf.every(r=>r.bars);
- if(!good){clearPlan("MTF ไม่ครบ 4 Timeframes");return}
+ const bars=state.bars;
+ const x=indicators(bars);
+
+ if(!x){
+  clearPlan("ข้อมูลไม่เพียงพอ");
+  return;
+ }
+
+ const good=
+  state.mtf.length===4&&state.mtf.every(r=>r.bars);
+
+ if(!good){
+  clearPlan("MTF ไม่ครบ 4 Timeframes");
+  return;
+ }
+
  const sig=calcSignal(bars,x);
  const bull=state.mtf.filter(r=>r.trend==="BULLISH").length;
  const bear=state.mtf.filter(r=>r.trend==="BEARISH").length;
+
  let dir=sig.direction;
+
  if(dir==="CALL"&&bull<3)dir="WAIT";
  if(dir==="PUT"&&bear<3)dir="WAIT";
- const last=bars.at(-1),a=x.atr;
- if(dir==="WAIT"||!Number.isFinite(a)||a<=0){clearPlan(sig.reasons.join(" · "));return}
- const call=dir==="CALL",entry=last.c;
+
+ const last=bars.at(-1);
+ const a=x.atr;
+
+ if(dir==="WAIT"||!Number.isFinite(a)||a<=0){
+  clearPlan(sig.reasons.join(" · "));
+  return;
+ }
+
+ const call=dir==="CALL";
+ const entry=last.c;
+
  const sl=call?entry-a*1.2:entry+a*1.2;
  const tp1=call?entry+a*1.5:entry-a*1.5;
  const tp2=call?entry+a*2.2:entry-a*2.2;
- state.plan={direction:dir,entry,sl,tp1,tp2,atr:a,barTime:last.t};
+
+ state.plan={
+  direction:dir,entry,sl,tp1,tp2,
+  atr:a,barTime:last.t
+ };
+
  const p=state.plan;
- set("mainSignal",dir);$("mainSignal").className="signal "+(call?"signal-call":"signal-put");
- set("signalReason",sig.reasons.join(" · ")+" · MTF "+bull+" Bull / "+bear+" Bear");
+
+ set("mainSignal",dir);
+ $("mainSignal").className=
+  "signal "+(call?"signal-call":"signal-put");
+
+ set(
+  "signalReason",
+  sig.reasons.join(" · ")+" · MTF "+bull+" Bull / "+bear+" Bear"
+ );
+
  set("riskStatus","ผ่านเงื่อนไขเบื้องต้น");
- set("riskReason","ระดับราคาอ้างอิงหุ้นแม่ ไม่ใช่ Premium ของ Options");
- set("entryPrice",money(entry));set("invalidPrice",money(sl));
- set("target1",money(tp1));set("target2",money(tp2));set("stopPrice",money(sl));
+ set(
+  "riskReason",
+  "ระดับราคาอ้างอิงหุ้นแม่ ไม่ใช่ Premium ของ Options"
+ );
+
+ set("entryPrice",money(entry));
+ set("invalidPrice",money(sl));
+ set("target1",money(tp1));
+ set("target2",money(tp2));
+ set("stopPrice",money(sl));
  set("riskReward","1 : 1.25 / 1.83");
  set("signalAt",new Date(last.t).toLocaleString("th-TH"));
  set("confirmStatus","EMA + VWAP + RSI + MTF 4/4");
+
  setPlanLines(p);
 }
+
 function clearPlan(reason){
- state.plan=null;setPlanLines(null);
- set("mainSignal","WAIT");$("mainSignal").className="signal signal-wait";
- set("riskStatus","WAIT");set("signalReason",reason);
+ state.plan=null;
+ setPlanLines(null);
+
+ set("mainSignal","WAIT");
+ $("mainSignal").className="signal signal-wait";
+
+ set("riskStatus","WAIT");
+ set("signalReason",reason);
  set("riskReason","ยังไม่มีแผนที่ผ่านเงื่อนไข");
- ["entryPrice","invalidPrice","target1","target2","stopPrice","riskReward","signalAt"].forEach(id=>set(id,"--"));
+
+ [
+  "entryPrice","invalidPrice","target1","target2",
+  "stopPrice","riskReward","signalAt"
+ ].forEach(id=>set(id,"--"));
+
  set("confirmStatus","ข้อมูลไม่ครบ");
 }async function pollLive(){
  if(!state.connected||state.busy||document.visibilityState==="hidden")return;
+
  state.busy=true;
+
  try{
-  const symbol=$("symbol").value,feed=$("stockFeed").value;
-  const d=await api("/api/quote/"+encodeURIComponent(symbol)+"?feed="+feed);
-  if(d.symbol!==symbol||d.feed!==feed)throw Error("Live Quote Symbol/Feed ไม่ตรง");
-  const tr=d.trade,q=d.quote;
+  const symbol=$("symbol").value;
+  const feed=$("stockFeed").value;
+
+  const d=await api(
+   "/api/quote/"+encodeURIComponent(symbol)+"?feed="+feed
+  );
+
+  if(d.symbol!==symbol||d.feed!==feed)
+   throw Error("Live Quote Symbol/Feed ไม่ตรง");
+
+  const tr=d.trade;
+  const q=d.quote;
   const price=num(tr?.price);
+
   if(Number.isFinite(price)){
    const stamp=tr.timestamp?Date.parse(tr.timestamp):NaN;
-   const age=Number.isFinite(stamp)?Math.max(0,(Date.now()-stamp)/1000):Infinity;
+   const age=Number.isFinite(stamp)?
+    Math.max(0,(Date.now()-stamp)/1000):Infinity;
+
    state.lastTradeTime=stamp;
-   set("lastPrice",money(price));set("tradeAge",Number.isFinite(age)?age.toFixed(1)+"s":"UNKNOWN");
+
+   set("lastPrice",money(price));
+   set(
+    "tradeAge",
+    Number.isFinite(age)?age.toFixed(1)+"s":"UNKNOWN"
+   );
+
    if(age<=15){
     set("liveState","PRICE: LIVE");
     updateLiveCandle(price,tr);
-   }else set("liveState","PRICE: STALE");
-   if(state.lastPrice!==null)set("priceChange",pct((price-state.lastPrice)/state.lastPrice*100));
+   }else{
+    set("liveState","PRICE: STALE");
+   }
+
+   updatePriceChange(price);
    state.lastPrice=price;
+
   }else{
    set("liveState","PRICE: NO TRADE");
    set("tradeAge","ไม่มี Trade");
   }
-  const bid=num(q?.bid),ask=num(q?.ask);
+
+  const bid=num(q?.bid);
+  const ask=num(q?.ask);
+
   if(bid>0&&ask>=bid){
    set("latestBidAsk",money(bid)+" / "+money(ask));
+
    const stamp=q.timestamp?Date.parse(q.timestamp):NaN;
-   const age=Number.isFinite(stamp)?Math.max(0,(Date.now()-stamp)/1000):Infinity;
+   const age=Number.isFinite(stamp)?
+    Math.max(0,(Date.now()-stamp)/1000):Infinity;
+
    state.lastQuoteTime=stamp;
-   set("quoteAge",Number.isFinite(age)?age.toFixed(1)+"s":"UNKNOWN");
+
+   set(
+    "quoteAge",
+    Number.isFinite(age)?age.toFixed(1)+"s":"UNKNOWN"
+   );
   }else{
    set("latestBidAsk","ไม่มี Quote");
    set("quoteAge","--");
   }
+
   set("updateTime",new Date().toLocaleTimeString("th-TH"));
+
  }catch(e){
   set("liveState","PRICE: ERROR");
   set("chartStatus","ไม่สามารถยืนยันราคา Live ได้: "+e.message);
   log("Live Poll: "+e.message);
- }finally{state.busy=false}
+
+ }finally{
+  state.busy=false;
+ }
 }
+
 function startLive(){
  stopLive();
- const ms=Math.max(2000,num($("pollInterval").value)*1000||3000);
+
+ const ms=Math.max(
+  2000,
+  num($("pollInterval").value)*1000||3000
+ );
+
  state.pollTimer=setInterval(pollLive,ms);
+
  set("debugPoll","ทุก "+ms/1000+" วินาที");
  pollLive();
 }
+
 function stopLive(){
  if(state.pollTimer)clearInterval(state.pollTimer);
- state.pollTimer=null;set("debugPoll","หยุด");
+
+ state.pollTimer=null;
+ set("debugPoll","หยุด");
 }
+
 async function loadOptions(){
- if(!state.connected)throw Error("ยังไม่ได้เชื่อมต่อ Worker");
- const underlying=$("symbol").value;
+ if(!state.connected)
+  throw Error("ยังไม่ได้เชื่อมต่อ Worker");
+
+ const underlying=$("symbol").value.toUpperCase();
+
  set("optionsMessage","กำลังโหลด Options Chain...");
- const d=await api("/api/options/"+encodeURIComponent(underlying)+"?type=all");
- if(d.underlying!==underlying)throw Error("Underlying จาก Worker ไม่ตรงกับที่เลือก");
+
+ const d=await api(
+  "/api/options/"+encodeURIComponent(underlying)+"?type=all"
+ );
+
+ if(String(d.underlying||"").toUpperCase()!==underlying)
+  throw Error("Underlying จาก Worker ไม่ตรงกับที่เลือก");
+
  const all=Array.isArray(d.contracts)?d.contracts:[];
+
  // ป้องกัน Contract ของหุ้นตัวอื่นปะปน
  state.contracts=all.filter(c=>
-  String(c.underlying_symbol||"").toUpperCase()===underlying &&
-  String(c.symbol||"").startsWith(underlying)
+  String(c.underlying_symbol||"").toUpperCase()===underlying&&
+  String(c.symbol||"").toUpperCase().startsWith(underlying)
  );
+
  set("debugContracts",state.contracts.length);
- const dates=[...new Set(state.contracts.map(c=>c.expiration_date).filter(Boolean))].sort();
+
+ const dates=[
+  ...new Set(
+   state.contracts.map(c=>c.expiration_date).filter(Boolean)
+  )
+ ].sort();
+
  const old=$("expiration").value;
- $("expiration").innerHTML='<option value="">ทุกวันหมดอายุ</option>'+
+
+ $("expiration").innerHTML=
+  '<option value="">ทุกวันหมดอายุ</option>'+
   dates.map(x=>`<option value="${x}">${x}</option>`).join("");
- if(dates.includes(old))$("expiration").value=old;
+
+ if(dates.includes(old))
+  $("expiration").value=old;
+
  const rows=state.contracts.slice(0,300).map(c=>{
-  const q=c.quote||{},bid=num(q.bid),ask=num(q.ask);
+  const q=c.quote||{};
+  const bid=num(q.bid);
+  const ask=num(q.ask);
   const mid=(bid+ask)/2;
-  const spread=bid>0&&ask>=bid&&mid>0?(ask-bid)/mid*100:NaN;
-  return `<tr><td>${c.symbol}</td><td>${c.expiration_date}</td>
-   <td>${c.type}</td><td>${money(num(c.strike_price))}</td>
-   <td>${money(bid)}</td><td>${money(ask)}</td>
-   <td>${fmt(num(q.delta))}</td><td>${fmt(num(q.gamma))}</td>
-   <td>${fmt(num(q.theta))}</td><td>${fmt(num(q.vega))}</td>
-   <td>${pct(spread)}</td><td>${q.ageSec??"--"}s</td>
-   <td>${c.open_interest??"--"}</td></tr>`;
+
+  const spread=
+   bid>0&&ask>=bid&&mid>0?
+   (ask-bid)/mid*100:NaN;
+
+  return `<tr>
+   <td>${c.symbol}</td>
+   <td>${c.expiration_date||"--"}</td>
+   <td>${c.type||"--"}</td>
+   <td>${money(num(c.strike_price))}</td>
+   <td>${money(bid)}</td>
+   <td>${money(ask)}</td>
+   <td>${fmt(num(q.delta))}</td>
+   <td>${fmt(num(q.gamma))}</td>
+   <td>${fmt(num(q.theta))}</td>
+   <td>${fmt(num(q.vega))}</td>
+   <td>${pct(spread)}</td>
+   <td>${q.ageSec??"--"}s</td>
+   <td>${c.open_interest??"--"}</td>
+  </tr>`;
  }).join("");
- $("optionsTable").innerHTML=rows||'<tr><td colspan="13">ไม่พบสัญญาที่ตรงกับหุ้นแม่</td></tr>';
- set("optionsMessage",`Underlying ${underlying} · ${state.contracts.length} สัญญา · Quote ${d.quoteCount??0} · Feed ${d.feed} · Snapshot Pages ${d.snapshotPages}`);
+
+ $("optionsTable").innerHTML=rows||
+  '<tr><td colspan="13">ไม่พบสัญญาที่ตรงกับหุ้นแม่</td></tr>';
+
+ set(
+  "optionsMessage",
+  `Underlying ${underlying} · ${state.contracts.length} สัญญา · `+
+  `Quote ${d.quoteCount??0} · Feed ${d.feed??"--"} · `+
+  `Snapshot Pages ${d.snapshotPages??"--"}`
+ );
+
  log("Options Chain "+underlying+" โหลดแล้ว");
+
  return d;
 }
+
 function analyzeOptions(){
- const underlying=$("symbol").value;
- if(!state.contracts.length)throw Error("กรุณาโหลด Options Chain");
- if(!state.plan)throw Error("หุ้นแม่ยังไม่มีแผนที่ผ่าน MTF");
- const type=$("optionType").value,expiry=$("expiration").value;
- const maxSpread=num($("spreadLimit").value),maxAge=num($("quoteAgeLimit").value);
- const dmin=num($("deltaMin").value),dmax=num($("deltaMax").value);
- const risk=num($("riskDollars").value),cash=num($("paperCapital").value);
- if(!(maxSpread>0&&maxAge>0&&dmin>=0&&dmax>=dmin&&risk>0&&cash>0))
+ const underlying=$("symbol").value.toUpperCase();
+
+ if(!state.contracts.length)
+  throw Error("กรุณาโหลด Options Chain");
+
+ if(!state.plan)
+  throw Error("หุ้นแม่ยังไม่มีแผนที่ผ่าน MTF");
+
+ const type=$("optionType").value;
+ const expiry=$("expiration").value;
+
+ const maxSpread=num($("spreadLimit").value);
+ const maxAge=num($("quoteAgeLimit").value);
+ const dmin=num($("deltaMin").value);
+ const dmax=num($("deltaMax").value);
+ const risk=num($("riskDollars").value);
+ const cash=num($("paperCapital").value);
+
+ if(!(
+  maxSpread>0&&maxAge>0&&
+  dmin>=0&&dmax>=dmin&&dmax<=1&&
+  risk>0&&cash>0
+ )){
   throw Error("ค่าตัวกรองไม่ถูกต้อง");
+ }
+
+ const today=new Date().toISOString().slice(0,10);
+
  const candidates=state.contracts.filter(c=>{
-  const q=c.quote||{},bid=num(q.bid),ask=num(q.ask),delta=num(q.delta),age=num(q.ageSec);
-  if(c.underlying_symbol!==underlying)return false;
-  if(!String(c.symbol).startsWith(underlying))return false;
-  if(String(c.type).toLowerCase()!==type)return false;
-  if(expiry&&c.expiration_date!==expiry)return false;
-  if(!(bid>0&&ask>=bid&&ask>0))return false;
-  if(!Number.isFinite(age)||age>maxAge)return false;
-  if(!Number.isFinite(delta))return false;
-  if(type==="call"&&(delta<dmin||delta>dmax))return false;
-  if(type==="put"&&(Math.abs(delta)<dmin||Math.abs(delta)>dmax))return false;
+  const q=c.quote||{};
+  const bid=num(q.bid);
+  const ask=num(q.ask);
+  const delta=num(q.delta);
+  const age=num(q.ageSec);
+
+  if(String(c.underlying_symbol||"").toUpperCase()!==underlying)
+   return false;
+
+  if(!String(c.symbol||"").toUpperCase().startsWith(underlying))
+   return false;
+
+  if(String(c.type||"").toLowerCase()!==type)
+   return false;
+
+  if(expiry&&c.expiration_date!==expiry)
+   return false;
+
+  if(!(bid>0&&ask>=bid&&ask>0))
+   return false;
+
+  if(!Number.isFinite(age)||age>maxAge)
+   return false;
+
+  if(!Number.isFinite(delta))
+   return false;
+
+  if(type==="call"&&(delta<dmin||delta>dmax))
+   return false;
+
+  if(type==="put"&&
+   (Math.abs(delta)<dmin||Math.abs(delta)>dmax))
+   return false;
+
   const mid=(bid+ask)/2;
-  if(mid<=0||(ask-bid)/mid*100>maxSpread)return false;
-  if(c.expiration_date<new Date().toISOString().slice(0,10))return false;
+
+  if(mid<=0||(ask-bid)/mid*100>maxSpread)
+   return false;
+
+  if(!c.expiration_date||c.expiration_date<today)
+   return false;
+
   return true;
  });
+
  if(!candidates.length){
   state.selected=null;
+
   set("optionDecision","WAIT");
-  set("selectedContract","--");set("selectedBidAsk","--");
-  set("selectedDelta","--");set("selectedPremium","--");
-  set("selectedSpread","--");set("recommendedQty","0");
+  set("selectedContract","--");
+  set("selectedBidAsk","--");
+  set("selectedDelta","--");
+  set("selectedPremium","--");
+  set("selectedSpread","--");
+  set("recommendedQty","0");
   set("estimatedRisk","--");
-  set("optionsMessage","ไม่พบสัญญาที่ผ่านตัวกรอง Quote Age, Spread, Delta และ Underlying");
+
+  set(
+   "optionsMessage",
+   "ไม่พบสัญญาที่ผ่านตัวกรอง Quote Age, Spread, Delta และ Underlying"
+  );
+
   return null;
  }
+
  candidates.sort((a,b)=>{
-  const qa=a.quote,qb=b.quote;
-  const sa=(num(qa.ask)-num(qa.bid))/((num(qa.ask)+num(qa.bid))/2);
-  const sb=(num(qb.ask)-num(qb.bid))/((num(qb.ask)+num(qb.bid))/2);
+  const qa=a.quote;
+  const qb=b.quote;
+
+  const sa=
+   (num(qa.ask)-num(qa.bid))/
+   ((num(qa.ask)+num(qa.bid))/2);
+
+  const sb=
+   (num(qb.ask)-num(qb.bid))/
+   ((num(qb.ask)+num(qb.bid))/2);
+
   return sa-sb;
  });
- const c=candidates[0],q=c.quote;
- const bid=num(q.bid),ask=num(q.ask),mid=(bid+ask)/2;
+
+ const c=candidates[0];
+ const q=c.quote;
+
+ const bid=num(q.bid);
+ const ask=num(q.ask);
+ const mid=(bid+ask)/2;
  const spread=(ask-bid)/mid*100;
- // ใช้สมมติฐานขาดทุน 25% ของ Premium สำหรับคัดกรองเบื้องต้น
+
+ // สมมติฐานขาดทุน 25% ของ Premium เพื่อคัดกรองเบื้องต้น
  const riskOne=mid*100*0.25;
- const qty=Math.max(0,Math.min(Math.floor(risk/riskOne),Math.floor(cash/(ask*100))));
- state.selected={...c,mid,spread,qty};
+
+ const qty=Math.max(
+  0,
+  Math.min(
+   Math.floor(risk/riskOne),
+   Math.floor(cash/(ask*100))
+  )
+ );
+
+ state.selected={
+  ...c,
+  mid,
+  spread,
+  qty
+ };
+
  set("optionDecision",qty>0?"ผ่านตัวกรองเบื้องต้น":"RISK TOO HIGH");
  set("selectedContract",c.symbol);
  set("selectedBidAsk",money(bid)+" / "+money(ask));
@@ -794,217 +1347,620 @@ function analyzeOptions(){
  set("selectedSpread",pct(spread));
  set("recommendedQty",qty);
  set("estimatedRisk",money(qty*riskOne));
- set("optionsMessage","ผ่านตัวกรองเบื้องต้น · ตรวจสอบ Quote ใหม่ก่อน Paper Buy");
+
+ set(
+  "optionsMessage",
+  "ผ่านตัวกรองเบื้องต้น · ตรวจสอบ Quote ใหม่ก่อน Paper Buy"
+ );
+
  return state.selected;
 }
+
 function calculateSize(){
- const capital=num($("accountBalance").value),rp=num($("riskPercent").value);
- const entry=num($("contractPremium").value),stop=num($("stopPremium").value);
+ const capital=num($("accountBalance").value);
+ const rp=num($("riskPercent").value);
+ const entry=num($("contractPremium").value);
+ const stop=num($("stopPremium").value);
  const fees=num($("roundFees").value);
- if(!(capital>0&&rp>0&&rp<=5&&entry>stop&&stop>=0&&fees>=0)){
-  set("sizingMessage","ตรวจสอบตัวเลข: Entry ต้องสูงกว่า Stop และ Risk ต้องไม่เกิน 5%");
+
+ if(!(
+  capital>0&&rp>0&&rp<=5&&
+  entry>stop&&stop>=0&&fees>=0
+ )){
+  set(
+   "sizingMessage",
+   "ตรวจสอบตัวเลข: Entry ต้องสูงกว่า Stop และ Risk ต้องไม่เกิน 5%"
+  );
   return;
  }
- const maxRisk=capital*rp/100,loss=(entry-stop)*100+fees;
+
+ const maxRisk=capital*rp/100;
+ const loss=(entry-stop)*100+fees;
  const qty=Math.floor(maxRisk/loss);
- set("maxRiskMoney",money(maxRisk));set("lossPerContract",money(loss));
- set("maxContracts",qty);set("capitalRequired",money(qty*entry*100));
- set("sizingMessage",qty>0?"คำนวณตาม Premium Stop และค่าธรรมเนียมที่กรอก":"ความเสี่ยงต่อสัญญาสูงกว่างบที่กำหนด");
+
+ set("maxRiskMoney",money(maxRisk));
+ set("lossPerContract",money(loss));
+ set("maxContracts",qty);
+ set("capitalRequired",money(qty*entry*100));
+
+ set(
+  "sizingMessage",
+  qty>0?
+   "คำนวณตาม Premium Stop และค่าธรรมเนียมที่กรอก":
+   "ความเสี่ยงต่อสัญญาสูงกว่างบที่กำหนด"
+ );
 }
+
 function savePaper(){
- try{localStorage.setItem("v53paper",JSON.stringify(state.paper))}catch(e){log("Paper Save Error")}
+ try{
+  localStorage.setItem("v53paper",JSON.stringify(state.paper));
+ }catch(e){
+  log("Paper Save Error");
+ }
+
  renderPaper();
 }
+
 function renderPaper(){
- set("paperBalance",money(state.paper.cash));set("paperPL",money(state.paper.pl));
- set("paperPosition",state.paper.position?.symbol||"ไม่มีสถานะ");
+ set("paperBalance",money(state.paper.cash));
+ set("paperPL",money(state.paper.pl));
+
+ set(
+  "paperPosition",
+  state.paper.position?.symbol||"ไม่มีสถานะ"
+ );
+
  set("paperQty",state.paper.position?.qty||0);
- $("paperHistory").innerHTML=state.paper.history.slice().reverse().map(x=>
-  `<tr><td>${x.time}</td><td>${x.symbol}</td><td>${x.side}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.pl)}</td></tr>`
- ).join("")||'<tr><td colspan="6">ยังไม่มีรายการ</td></tr>';
+
+ $("paperHistory").innerHTML=
+  state.paper.history.slice().reverse().map(x=>
+   `<tr>
+    <td>${x.time}</td>
+    <td>${x.symbol}</td>
+    <td>${x.side}</td>
+    <td>${x.qty}</td>
+    <td>${money(x.price)}</td>
+    <td>${money(x.pl)}</td>
+   </tr>`
+  ).join("")||
+  '<tr><td colspan="6">ยังไม่มีรายการ</td></tr>';
 }
+
 function freshContractQuote(c){
- const q=c?.quote||{},age=num(q.ageSec);
- return Number.isFinite(num(q.bid))&&Number.isFinite(num(q.ask))&&
-  num(q.bid)>0&&num(q.ask)>=num(q.bid)&&Number.isFinite(age)&&
-  age<=num($("quoteAgeLimit").value);
+ const q=c?.quote||{};
+ const age=num(q.ageSec);
+ const bid=num(q.bid);
+ const ask=num(q.ask);
+
+ return (
+  Number.isFinite(bid)&&
+  Number.isFinite(ask)&&
+  bid>0&&ask>=bid&&
+  Number.isFinite(age)&&
+  age<=num($("quoteAgeLimit").value)
+ );
 }
+
 async function paperBuy(){
- if(!state.selected||state.selected.qty<1)throw Error("ไม่มี Contract ที่ผ่านตัวกรอง");
- if(state.paper.position)throw Error("มี Paper Position ค้างอยู่");
+ if(!state.selected||state.selected.qty<1)
+  throw Error("ไม่มี Contract ที่ผ่านตัวกรอง");
+
+ if(state.paper.position)
+  throw Error("มี Paper Position ค้างอยู่");
+
+ const selectedSymbol=state.selected.symbol;
+ const selectedQty=state.selected.qty;
+
  await loadOptions();
- const c=state.contracts.find(x=>x.symbol===state.selected.symbol);
- if(!c||!freshContractQuote(c))throw Error("Quote ไม่สดหรือ Contract หายไป กรุณาคัดกรองใหม่");
- const ask=num(c.quote.ask),qty=state.selected.qty,cost=ask*100*qty;
- if(cost>state.paper.cash)throw Error("Paper Balance ไม่เพียงพอ");
+
+ const c=state.contracts.find(
+  x=>x.symbol===selectedSymbol
+ );
+
+ if(!c||!freshContractQuote(c))
+  throw Error("Quote ไม่สดหรือ Contract หายไป กรุณาคัดกรองใหม่");
+
+ const ask=num(c.quote.ask);
+ const qty=selectedQty;
+ const cost=ask*100*qty;
+
+ if(cost>state.paper.cash)
+  throw Error("Paper Balance ไม่เพียงพอ");
+
  state.paper.cash-=cost;
- state.paper.position={symbol:c.symbol,qty,entry:ask,cost};
- state.paper.history.push({time:new Date().toLocaleString("th-TH"),symbol:c.symbol,side:"BUY",qty,price:ask,pl:0});
- savePaper();set("paperMessage","Paper Buy ที่ Ask "+money(ask));
+
+ state.paper.position={
+  symbol:c.symbol,
+  qty,
+  entry:ask,
+  cost
+ };
+
+ state.paper.history.push({
+  time:new Date().toLocaleString("th-TH"),
+  symbol:c.symbol,
+  side:"BUY",
+  qty,
+  price:ask,
+  pl:0
+ });
+
+ savePaper();
+
+ set("paperMessage","Paper Buy ที่ Ask "+money(ask));
 }
+
 async function paperSell(){
  const p=state.paper.position;
- if(!p)throw Error("ไม่มี Paper Position");
+
+ if(!p)
+  throw Error("ไม่มี Paper Position");
+
  await loadOptions();
+
  const c=state.contracts.find(x=>x.symbol===p.symbol);
- if(!c||!freshContractQuote(c))throw Error("Bid/Ask ไม่สด ไม่สามารถจำลองขาย");
- const bid=num(c.quote.bid),proceeds=bid*100*p.qty,pl=proceeds-p.cost;
- state.paper.cash+=proceeds;state.paper.pl+=pl;
- state.paper.history.push({time:new Date().toLocaleString("th-TH"),symbol:p.symbol,side:"SELL",qty:p.qty,price:bid,pl});
- state.paper.position=null;savePaper();
+
+ if(!c||!freshContractQuote(c))
+  throw Error("Bid/Ask ไม่สด ไม่สามารถจำลองขาย");
+
+ const bid=num(c.quote.bid);
+ const proceeds=bid*100*p.qty;
+ const pl=proceeds-p.cost;
+
+ state.paper.cash+=proceeds;
+ state.paper.pl+=pl;
+
+ state.paper.history.push({
+  time:new Date().toLocaleString("th-TH"),
+  symbol:p.symbol,
+  side:"SELL",
+  qty:p.qty,
+  price:bid,
+  pl
+ });
+
+ state.paper.position=null;
+
+ savePaper();
+
  set("paperMessage","Paper Sell ที่ Bid · P/L "+money(pl));
 }
+
 function resetPaper(){
- if(!confirm("ยืนยัน Reset Paper Balance และประวัติ?"))return;
- state.paper={cash:Math.max(100,num($("paperCapital").value)||10000),pl:0,position:null,history:[]};
- savePaper();set("paperMessage","Reset Paper แล้ว");
+ if(!confirm("ยืนยัน Reset Paper Balance และประวัติ?"))
+  return;
+
+ state.paper={
+  cash:Math.max(100,num($("paperCapital").value)||10000),
+  pl:0,
+  position:null,
+  history:[]
+ };
+
+ savePaper();
+ set("paperMessage","Reset Paper แล้ว");
 }
+
 function loadPaper(){
  try{
   const p=JSON.parse(localStorage.getItem("v53paper")||"null");
-  if(p&&Number.isFinite(p.cash))state.paper=p;
+
+  if(
+   p&&Number.isFinite(p.cash)&&
+   Number.isFinite(p.pl)&&
+   Array.isArray(p.history)
+  ){
+   state.paper=p;
+  }
  }catch(e){}
+
  renderPaper();
 }
+
 function calcVolatility(){
- const iv=num($("volIV").value),vix=num($("volVIX").value),ivp=num($("volIVP").value);
- if(!(iv>0&&vix>0)){set("volatilityResult","กรอก IV และ VIX ที่เป็นข้อมูลปัจจุบัน");return}
- set("volatilityResult","IV "+iv.toFixed(1)+"% · VIX "+vix.toFixed(2)+
-  (Number.isFinite(ivp)?" · IV Percentile "+ivp.toFixed(1)+"%":"")+
-  "\n"+(vix>=30?"VIX สูง":vix>=20?"VIX ปานกลางถึงสูง":"VIX ต่ำถึงปานกลาง")+
-  "\nVIX ไม่บอกทิศทางตลาดโดยลำพัง");
+ const iv=num($("volIV").value);
+ const vix=num($("volVIX").value);
+ const ivp=num($("volIVP").value);
+
+ if(!(iv>0&&vix>0)){
+  set("volatilityResult","กรอก IV และ VIX ที่เป็นข้อมูลปัจจุบัน");
+  return;
+ }
+
+ set(
+  "volatilityResult",
+  "IV "+iv.toFixed(1)+"% · VIX "+vix.toFixed(2)+
+  (Number.isFinite(ivp)?
+   " · IV Percentile "+ivp.toFixed(1)+"%":"")+
+  "\n"+
+  (vix>=30?"VIX สูง":
+   vix>=20?"VIX ปานกลางถึงสูง":"VIX ต่ำถึงปานกลาง")+
+  "\nVIX ไม่บอกทิศทางตลาดโดยลำพัง"
+ );
 }
+
 async function autoScan(){
- if(state.autoBusy||!state.connected||document.visibilityState==="hidden")return;
+ if(
+  state.autoBusy||
+  !state.connected||
+  document.visibilityState==="hidden"
+ )return;
+
  state.autoBusy=true;
+
  try{
-  await loadBars();await pollLive();
+  await loadBars();
+  await pollLive();
+
   set("autoChecked",new Date().toLocaleTimeString("th-TH"));
-  const p=state.plan;set("autoLastSignal",p?.direction||"WAIT");
-  if(!p){set("autoMessage","WAIT · ไม่มีแผนที่ผ่าน MTF");return}
+
+  const p=state.plan;
+
+  set("autoLastSignal",p?.direction||"WAIT");
+
+  if(!p){
+   set("autoMessage","WAIT · ไม่มีแผนที่ผ่าน MTF");
+   return;
+  }
+
   await loadOptions();
+
   const c=analyzeOptions();
-  if(!c){set("autoMessage","Options ไม่ผ่านตัวกรอง");return}
+
+  if(!c){
+   set("autoMessage","Options ไม่ผ่านตัวกรอง");
+   return;
+  }
+
   const key=[c.symbol,p.direction,p.barTime].join("|");
+
   if(key!==state.lastAlert){
    state.lastAlert=key;
-   const msg=p.direction+" · "+c.symbol+" · "+money(c.quote.bid)+" / "+money(c.quote.ask);
+
+   const msg=
+    p.direction+" · "+c.symbol+" · "+
+    money(c.quote.bid)+" / "+money(c.quote.ask);
+
    set("autoMessage","ผ่านเงื่อนไขเบื้องต้น: "+msg);
-   if("Notification" in window&&Notification.permission==="granted")
-    new Notification("OPTIONS DESK PRO V53",{body:msg});
+
+   if(
+    "Notification" in window&&
+    Notification.permission==="granted"
+   ){
+    new Notification(
+     "OPTIONS DESK PRO V53 LIVE ULTIMATE",
+     {body:msg}
+    );
+   }
+
    log("AUTO ALERT "+msg);
   }
- }catch(e){set("autoMessage",e.message);log("Auto Error "+e.message)}
- finally{state.autoBusy=false}
+
+ }catch(e){
+  set("autoMessage",e.message);
+  log("Auto Error "+e.message);
+
+ }finally{
+  state.autoBusy=false;
+ }
 }
+
 function startAuto(){
- if(!state.connected)throw Error("เชื่อมต่อ Worker ก่อน");
+ if(!state.connected)
+  throw Error("เชื่อมต่อ Worker ก่อน");
+
  stopAuto();
- const sec=Math.max(30,num($("scanInterval").value)||60);
+
+ const sec=Math.max(
+  30,
+  num($("scanInterval").value)||60
+ );
+
  state.autoTimer=setInterval(autoScan,sec*1000);
- set("autoStatus","กำลังทำงาน");autoScan();
+
+ set("autoStatus","กำลังทำงาน");
+
+ autoScan();
 }
+
 function stopAuto(){
- if(state.autoTimer)clearInterval(state.autoTimer);
- state.autoTimer=null;set("autoStatus","หยุดทำงาน");
+ if(state.autoTimer)
+  clearInterval(state.autoTimer);
+
+ state.autoTimer=null;
+ set("autoStatus","หยุดทำงาน");
 }
+
 async function enableNotify(){
- if(!("Notification" in window)){set("autoMessage","เบราว์เซอร์ไม่รองรับ Notification");return}
+ if(!("Notification" in window)){
+  set("autoMessage","เบราว์เซอร์ไม่รองรับ Notification");
+  return;
+ }
+
  const p=await Notification.requestPermission();
- set("autoMessage",p==="granted"?"เปิดแจ้งเตือนแล้ว":"ไม่ได้รับอนุญาต");
+
+ set(
+  "autoMessage",
+  p==="granted"?"เปิดแจ้งเตือนแล้ว":"ไม่ได้รับอนุญาต"
+ );
 }
+
 function saveJournal(){
  const symbol=$("journalSymbol").value.trim();
- const entry=num($("journalEntry").value),exit=num($("journalExit").value);
- const qty=num($("journalQty").value),fees=num($("journalFees").value);
- if(!symbol||!(entry>0&&exit>=0&&qty>0&&fees>=0)){alert("กรอกข้อมูล Journal ให้ถูกต้อง");return}
+ const entry=num($("journalEntry").value);
+ const exit=num($("journalExit").value);
+ const qty=num($("journalQty").value);
+ const fees=num($("journalFees").value);
+
+ if(!symbol||!(
+  entry>0&&exit>=0&&qty>0&&fees>=0
+ )){
+  alert("กรอกข้อมูล Journal ให้ถูกต้อง");
+  return;
+ }
+
  const pl=(exit-entry)*100*qty-fees;
- state.journal.unshift({time:new Date().toLocaleString("th-TH"),symbol,entry,exit,qty,pl,note:$("journalNote").value});
- localStorage.setItem("v53journal",JSON.stringify(state.journal));renderJournal();
+
+ state.journal.unshift({
+  time:new Date().toLocaleString("th-TH"),
+  symbol,entry,exit,qty,pl,
+  note:$("journalNote").value
+ });
+
+ localStorage.setItem(
+  "v53journal",
+  JSON.stringify(state.journal)
+ );
+
+ renderJournal();
 }
+
 function renderJournal(){
- $("journalTable").innerHTML=state.journal.map(x=>
-  `<tr><td>${x.time}</td><td>${x.symbol}</td><td>${money(x.entry)}</td><td>${money(x.exit)}</td><td>${x.qty}</td><td>${money(x.pl)}</td><td>${x.note||""}</td></tr>`
- ).join("")||'<tr><td colspan="7">ยังไม่มีรายการ</td></tr>';
+ $("journalTable").innerHTML=
+  state.journal.map(x=>
+   `<tr>
+    <td>${x.time}</td>
+    <td>${x.symbol}</td>
+    <td>${money(x.entry)}</td>
+    <td>${money(x.exit)}</td>
+    <td>${x.qty}</td>
+    <td>${money(x.pl)}</td>
+    <td>${x.note||""}</td>
+   </tr>`
+  ).join("")||
+  '<tr><td colspan="7">ยังไม่มีรายการ</td></tr>';
 }
+
 function exportJournal(){
- const rows=[["time","symbol","entry","exit","qty","pl","note"],
- ...state.journal.map(x=>[x.time,x.symbol,x.entry,x.exit,x.qty,x.pl,x.note])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
- const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download="options-desk-v53-journal.csv";a.click();
+ const rows=[
+  ["time","symbol","entry","exit","qty","pl","note"],
+  ...state.journal.map(x=>[
+   x.time,x.symbol,x.entry,x.exit,x.qty,x.pl,x.note
+  ])
+ ];
+
+ const csv=rows.map(r=>
+  r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
+ const url=URL.createObjectURL(
+  new Blob(["\ufeff"+csv],{
+   type:"text/csv;charset=utf-8"
+  })
+ );
+
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="options-desk-v53-journal.csv";
+ a.click();
+
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
 async function connect(){
  try{
   state.base=$("workerUrl").value.trim().replace(/\/+$/,"");
-  if(!/^https:\/\/[^/]+$/i.test(state.base))throw Error("Worker URL ต้องเป็น HTTPS URL");
+
+  if(!/^https:\/\/[^/]+$/i.test(state.base))
+   throw Error("Worker URL ต้องเป็น HTTPS URL");
+
   set("connectionMsg","กำลังตรวจสอบ Worker...");
+
   const h=await api("/api/health");
-  if(!h.ok)throw Error("Worker Health Check ไม่ผ่าน");
-  if(h.credentialsConfigured!==true)throw Error("Worker ยังไม่มี ALPACA_KEY หรือ ALPACA_SECRET");
+
+  if(!h.ok)
+   throw Error("Worker Health Check ไม่ผ่าน");
+
+  if(h.credentialsConfigured!==true)
+   throw Error("Worker ยังไม่มี ALPACA_KEY หรือ ALPACA_SECRET");
+
   state.connected=true;
+
   localStorage.setItem("v53worker",state.base);
+
   set("apiState","CONNECTED");
-  set("feedState","FEED: "+h.stockFeed+" · OPTIONS: "+h.optionsFeed);
-  await loadBars();startLive();
-  set("connectionMsg","Worker เชื่อมต่อแล้ว · ตรวจสอบราคา Live ต่อเนื่อง");
+
+  set(
+   "feedState",
+   "FEED: "+h.stockFeed+" · OPTIONS: "+h.optionsFeed
+  );
+
+  await loadBars();
+  startLive();
+
+  set(
+   "connectionMsg",
+   "Worker เชื่อมต่อแล้ว · ตรวจสอบราคา Live ต่อเนื่อง"
+  );
+
   log("Connected "+h.service);
+
  }catch(e){
-  state.connected=false;stopLive();set("apiState","CONNECTION ERROR");errorMsg(e);
+  state.connected=false;
+  stopLive();
+  stopAuto();
+
+  set("apiState","CONNECTION ERROR");
+
+  errorMsg(e);
  }
 }
+
 function disconnect(){
- state.connected=false;stopLive();stopAuto();
- set("apiState","DISCONNECTED");set("liveState","PRICE: STOPPED");
+ state.connected=false;
+
+ stopLive();
+ stopAuto();
+
+ set("apiState","DISCONNECTED");
+ set("liveState","PRICE: STOPPED");
+ set("feedState","FEED: --");
  set("connectionMsg","ตัดการเชื่อมต่อแล้ว");
 }
+
 function bindEvents(){
  $("connectBtn").onclick=connect;
  $("disconnectBtn").onclick=disconnect;
+
  $("loadBtn").onclick=async()=>{
-  try{await loadBars();if(state.connected)startLive()}catch(e){errorMsg(e)}
+  try{
+   await loadBars();
+   if(state.connected)startLive();
+  }catch(e){
+   errorMsg(e);
+  }
  };
+
  $("symbol").onchange=async()=>{
-  state.contracts=[];state.selected=null;clearPlan("เปลี่ยน Symbol · โหลดข้อมูลใหม่");
-  if(state.connected){try{await loadBars();await loadOptions()}catch(e){errorMsg(e)}}
+  state.contracts=[];
+  state.selected=null;
+
+  clearPlan("เปลี่ยน Symbol · โหลดข้อมูลใหม่");
+
+  if(state.connected){
+   try{
+    await loadBars();
+    await loadOptions();
+   }catch(e){
+    errorMsg(e);
+   }
+  }
  };
+
  $("timeframe").onchange=async()=>{
-  if(state.connected){try{await loadBars()}catch(e){errorMsg(e)}}
+  if(state.connected){
+   try{
+    await loadBars();
+    startLive();
+   }catch(e){
+    errorMsg(e);
+   }
+  }
  };
+
  $("stockFeed").onchange=async()=>{
-  if(state.connected){try{await loadBars();startLive()}catch(e){errorMsg(e)}}
+  if(state.connected){
+   try{
+    await loadBars();
+    startLive();
+   }catch(e){
+    errorMsg(e);
+   }
+  }
  };
- $("pollInterval").onchange=()=>{if(state.connected)startLive()};
- $("loadOptionsBtn").onclick=()=>loadOptions().catch(errorMsg);
- $("scanOptionsBtn").onclick=()=>{try{analyzeOptions()}catch(e){errorMsg(e)}};
- $("refreshQuoteBtn").onclick=async()=>{try{await loadOptions();analyzeOptions()}catch(e){errorMsg(e)}};
+
+ $("pollInterval").onchange=()=>{
+  if(state.connected)startLive();
+ };
+
+ $("loadOptionsBtn").onclick=()=>
+  loadOptions().catch(errorMsg);
+
+ $("scanOptionsBtn").onclick=()=>{
+  try{
+   analyzeOptions();
+  }catch(e){
+   errorMsg(e);
+  }
+ };
+
+ $("refreshQuoteBtn").onclick=async()=>{
+  try{
+   await loadOptions();
+   analyzeOptions();
+  }catch(e){
+   errorMsg(e);
+  }
+ };
+
  $("calculateSizeBtn").onclick=calculateSize;
- $("paperBuyBtn").onclick=()=>paperBuy().catch(e=>set("paperMessage",e.message));
- $("paperSellBtn").onclick=()=>paperSell().catch(e=>set("paperMessage",e.message));
+
+ $("paperBuyBtn").onclick=()=>
+  paperBuy().catch(e=>set("paperMessage",e.message));
+
+ $("paperSellBtn").onclick=()=>
+  paperSell().catch(e=>set("paperMessage",e.message));
+
  $("paperResetBtn").onclick=resetPaper;
- $("startAutoBtn").onclick=()=>{try{startAuto()}catch(e){errorMsg(e)}};
+
+ $("startAutoBtn").onclick=()=>{
+  try{
+   startAuto();
+  }catch(e){
+   errorMsg(e);
+  }
+ };
+
  $("stopAutoBtn").onclick=stopAuto;
- $("enableNotifyBtn").onclick=()=>enableNotify().catch(errorMsg);
+
+ $("enableNotifyBtn").onclick=()=>
+  enableNotify().catch(errorMsg);
+
  $("volatilityBtn").onclick=calcVolatility;
  $("saveJournalBtn").onclick=saveJournal;
  $("exportJournalBtn").onclick=exportJournal;
+
  $("clearJournalBtn").onclick=()=>{
-  if(confirm("ล้าง Journal ทั้งหมด?")){state.journal=[];localStorage.removeItem("v53journal");renderJournal()}
+  if(confirm("ล้าง Journal ทั้งหมด?")){
+   state.journal=[];
+   localStorage.removeItem("v53journal");
+   renderJournal();
+  }
  };
+
  document.addEventListener("visibilitychange",()=>{
-  if(document.visibilityState==="visible"&&state.connected)pollLive();
+  if(document.visibilityState==="visible"&&state.connected)
+   pollLive();
  });
 }
+
 function init(){
  try{
-  state.base=localStorage.getItem("v53worker")||$("workerUrl").value;
+  state.base=
+   localStorage.getItem("v53worker")||
+   $("workerUrl").value;
+
   $("workerUrl").value=state.base;
-  state.journal=JSON.parse(localStorage.getItem("v53journal")||"[]");
- }catch(e){}
- makeChart();loadPaper();renderJournal();bindEvents();
+
+  state.journal=JSON.parse(
+   localStorage.getItem("v53journal")||"[]"
+  );
+
+  if(!Array.isArray(state.journal))
+   state.journal=[];
+
+ }catch(e){
+  state.journal=[];
+ }
+
+ makeChart();
+ loadPaper();
+ renderJournal();
+ bindEvents();
+
  log("OPTIONS DESK PRO V53 LIVE ULTIMATE READY");
 }
+
 document.addEventListener("DOMContentLoaded",init);
 </script>
 </body>
