@@ -3,2023 +3,827 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#080d18">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
 <title>OPTIONS DESK PRO V58 FINAL LIVE ULTIMATE</title>
-
-<script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
-
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 :root{
---bg:#080d18;
---panel:#111a2b;
---panel2:#172238;
---panel3:#0b1424;
---line:#263650;
---text:#e8efff;
---muted:#91a2bd;
---green:#21d69a;
---red:#ff6175;
---yellow:#ffc857;
---blue:#65a7ff;
---purple:#bd9cff;
+ --bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263a55;
+ --text:#e8f0ff;--muted:#8ea2bf;--green:#21d6a0;--red:#ff637d;
+ --yellow:#f4c95d;--blue:#65a8ff;--purple:#b69aff;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
-header{
- padding:15px;background:#101a2b;
- border-bottom:1px solid var(--line);
- position:sticky;top:0;z-index:20;
-}
-h1{font-size:17px;margin:0 0 5px;font-weight:850}
-h2{font-size:14px;color:#bcd2f4;margin:0 0 12px}
-h3{font-size:12px;color:var(--muted);margin:12px 0 7px}
-main{max-width:1350px;margin:auto;padding:12px}
-.panel{
- background:var(--panel);border:1px solid var(--line);
- border-radius:13px;padding:13px;margin-bottom:12px;min-width:0;
-}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.metric{background:var(--panel2);padding:11px;border-radius:9px;min-width:0}
-.metric small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
-.metric strong{font-size:16px;overflow-wrap:anywhere}
-.field{flex:1;min-width:120px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:17px 18px;background:#0b1728;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+h1{font-size:20px;margin:0;letter-spacing:.5px}
+h1 span{color:var(--green)}
+header p{color:var(--muted);font-size:11px;margin:5px 0 0}
+main{max-width:1500px;margin:auto;padding:14px;display:grid;gap:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+h2{font-size:15px;margin:0 0 12px}
+h3{font-size:12px;color:var(--muted);margin:0 0 8px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.metric{background:#0b1728;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:0}
+.metric small{display:block;color:var(--muted);font-size:11px}
+.metric strong{display:block;font-size:19px;margin:7px 0;overflow-wrap:anywhere}
+.metric em{font-size:10px;color:var(--muted);font-style:normal}
 label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-input,select,button{
- background:var(--panel3);border:1px solid #344763;
- color:var(--text);border-radius:8px;padding:11px;
- font-size:13px;max-width:100%;
-}
-input{width:100%;min-width:0}
-button{background:#1d5caa;border:0;font-weight:750;cursor:pointer}
-button.secondary{background:#263650}
-button.danger{background:#843b4c}
+input,select,textarea{width:100%;background:#091526;color:var(--text);border:1px solid #344b69;border-radius:8px;padding:10px;font-size:13px;min-width:0}
+button{background:#087c68;color:white;border:0;border-radius:8px;padding:10px 13px;font-weight:700;font-size:12px;cursor:pointer}
+button.secondary{background:#203652;border:1px solid #3a5272;color:var(--text)}
+button.danger{background:#70283a}
 button:disabled{opacity:.45;cursor:not-allowed}
-.badge{font-size:10px;padding:5px 8px;border-radius:20px;background:#263650}
-.good{color:var(--green)!important}
-.bad{color:var(--red)!important}
-.warn{color:var(--yellow)!important}
-.blue{color:var(--blue)!important}
-.note{font-size:11px;color:var(--muted);line-height:1.65}
-.signal{font-size:29px;font-weight:950}
-.tablewrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}
-td,th{padding:9px 7px;border-bottom:1px solid var(--line);text-align:right}
-td:first-child,th:first-child{text-align:left}
-.status{
- display:flex;justify-content:space-between;gap:10px;
- padding:8px 0;border-bottom:1px solid var(--line);font-size:12px
-}
-#chart{height:340px;width:100%}
-.nav{
- display:flex;gap:7px;overflow-x:auto;padding:8px 0;
- scrollbar-width:thin;
-}
-.nav a{
- color:#c8d8f5;text-decoration:none;font-size:11px;
- background:#172238;padding:8px 11px;border-radius:8px;white-space:nowrap
-}
-.section-tag{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:.5px}
-.subpanel{background:#0d1728;border:1px solid var(--line);border-radius:9px;padding:11px}
+.badge{border:1px solid var(--line);border-radius:30px;padding:5px 9px;font-size:10px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+.muted{color:var(--muted)}
+.note{font-size:11px;color:var(--muted);line-height:1.6}
+.signal{font-size:25px;font-weight:850}
+.chartbox{height:420px;width:100%;background:#091526;border-radius:9px;overflow:hidden}
+table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;background:#0c192a;position:sticky;top:0}
+.tablewrap{overflow:auto;max-height:380px;border:1px solid var(--line);border-radius:9px}
+.result{background:#0a1728;border:1px solid var(--line);padding:12px;border-radius:9px;line-height:1.8}
+.tabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}
+.tabs button{white-space:nowrap}
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}
-footer{text-align:center;color:var(--muted);font-size:10px;padding:22px}
-@media(min-width:750px){
- .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .layout{display:grid;grid-template-columns:1fr 1fr;gap:12px}
- .layout>.panel{margin-bottom:0}
+footer{max-width:1500px;margin:auto;padding:10px 18px 30px;color:var(--muted);font-size:10px}
+@media(max-width:850px){
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chartbox{height:350px}
 }
-@media(max-width:420px){
- main{padding:8px}
- .panel{padding:10px}
- h1{font-size:15px}
- .metric strong{font-size:14px}
- #chart{height:290px}
+@media(max-width:520px){
+ main{padding:8px;gap:9px}.card{padding:11px}
+ .grid3,.grid2{grid-template-columns:1fr}
+ header{position:relative}
+ h1{font-size:16px}
+ .chartbox{height:320px}
 }
 </style>
 </head>
-
 <body>
 <header>
-<h1>OPTIONS DESK PRO V58 FINAL LIVE ULTIMATE</h1>
-<div class="note">LIVE MARKET ANALYSIS · DAY TRADE · SWING TRADE · OPTIONS</div>
-<div class="row" style="margin-top:9px">
-<span class="badge" id="connection">NOT CONNECTED</span>
-<span class="badge" id="feedStatus">FEED: --</span>
-<span class="badge" id="updated">UPDATED: --</span>
-</div>
+ <div class="row between">
+  <div>
+   <h1>OPTIONS DESK <span>PRO V58 FINAL LIVE ULTIMATE</span></h1>
+   <p>ADVANCED MARKET ANALYSIS · OPTIONS INTELLIGENCE · PAPER SIMULATION</p>
+  </div>
+  <div class="row">
+   <span class="badge" id="apiState">API DISCONNECTED</span>
+   <span class="badge" id="marketState">CLOCK UNKNOWN</span>
+  </div>
+ </div>
 </header>
 
 <main>
-<nav class="nav">
-<a href="#connectionPanel">CONNECT</a>
-<a href="#dayTrade">DAY TRADE</a>
-<a href="#swingTrade">SWING</a>
-<a href="#chartPanel">CHART</a>
-<a href="#decision">SIGNAL</a>
-<a href="#options">OPTIONS</a>
-<a href="#risk">RISK</a>
-<a href="#journal">JOURNAL</a>
-<a href="#health">HEALTH</a>
-</nav>
 
 <!-- 01 CONNECTION -->
-<section class="panel" id="connectionPanel">
-<h2>01 · MARKET DATA CONNECTION</h2>
-<label>Cloudflare Worker URL</label>
-<div class="row">
-<div class="field">
-<input id="workerUrl"
-value="https://options-desk-pro-v58-market.webai40.workers.dev"
-placeholder="https://your-worker.workers.dev">
-</div>
-<button id="connectButton" onclick="connect()">CONNECT</button>
-<button class="secondary" onclick="disconnect()">DISCONNECT</button>
-</div>
-
-<div class="row" style="margin-top:9px">
-<div class="field">
-<label>Stock Data Feed</label>
-<select id="stockFeed">
-<option value="iex">IEX · BASIC</option>
-</select>
-</div>
-<div class="field">
-<label>Options Data Feed</label>
-<select id="optionsFeed">
-<option value="indicative">INDICATIVE</option>
-</select>
-</div>
-<div class="field">
-<label>Underlying</label>
-<select id="symbol">
-<option>SPY</option>
-<option>QQQ</option>
-</select>
-</div>
-</div>
-<p class="note">
-API Secret ต้องเก็บใน Cloudflare Worker Secrets เท่านั้น
-ห้ามนำ Secret ไปใส่ใน HTML หรือ GitHub Pages
-</p>
-<div id="connectionMessage" class="note">รอเชื่อมต่อ Worker</div>
+<section class="card">
+ <div class="row between">
+  <h2>01 · CONNECTION & SYSTEM STATUS</h2>
+  <span class="badge" id="feedState">FEED UNKNOWN</span>
+ </div>
+ <div class="grid2">
+  <div>
+   <label>Cloudflare Worker API URL</label>
+   <input id="workerUrl" value="https://options-desk-pro-v58-market.webai40.workers.dev">
+  </div>
+  <div>
+   <label>Stock Feed</label>
+   <select id="stockFeed"><option value="iex">IEX · Alpaca Basic</option><option value="sip">SIP · ต้องมีสิทธิ์</option></select>
+  </div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button id="connectBtn" onclick="connect()">CONNECT</button>
+  <button class="secondary" onclick="disconnect()">DISCONNECT</button>
+  <button class="secondary" onclick="refreshAll()">REFRESH ALL</button>
+  <span class="badge" id="updated">NOT UPDATED</span>
+ </div>
+ <div class="grid4" style="margin-top:12px">
+  <div class="metric"><small>API</small><strong id="apiMetric">--</strong><em>Worker Health</em></div>
+  <div class="metric"><small>MARKET</small><strong id="clockMetric">--</strong><em>Alpaca Clock</em></div>
+  <div class="metric"><small>STOCK FEED</small><strong id="stockMetric">--</strong><em>Market Data</em></div>
+  <div class="metric"><small>OPTIONS FEED</small><strong id="optionsMetric">--</strong><em>Indicative / OPRA</em></div>
+ </div>
+ <p class="note" id="connectionMessage">เชื่อมต่อ Worker เพื่อเริ่มโหลดข้อมูล ห้ามใส่ ALPACA Secret Key ในหน้าเว็บ</p>
 </section>
 
-<!-- 02 MODE -->
-<section class="panel">
-<h2>02 · TRADING MODE CONTROL</h2>
-<div class="row">
-<div class="field">
-<label>Trading Strategy</label>
-<select id="mode">
-<option value="day">DAY TRADE</option>
-<option value="swing">SWING TRADE</option>
-</select>
-</div>
-<div class="field">
-<label>Chart Timeframe</label>
-<select id="timeframe">
-<option value="1Min">1 Minute</option>
-<option value="5Min" selected>5 Minutes</option>
-<option value="15Min">15 Minutes</option>
-<option value="30Min">30 Minutes</option>
-<option value="1Hour">1 Hour</option>
-<option value="4Hour">4 Hours</option>
-<option value="1Day">1 Day</option>
-</select>
-</div>
-<div class="field">
-<label>Historical Bars</label>
-<select id="barLimit">
-<option>100</option>
-<option selected>200</option>
-<option>500</option>
-</select>
-</div>
-</div>
-<div class="row" style="margin-top:10px">
-<button onclick="refreshAll()">REFRESH ALL</button>
-<button class="secondary" onclick="loadOptions()">OPTIONS SCANNER</button>
-<button class="secondary" id="autoButton" onclick="toggleAuto()">AUTO: ON</button>
-</div>
-<p class="note" id="modeDescription">
-Day Trade: 1M / 5M / 15M / 30M
-</p>
+<!-- 02 MARKET OVERVIEW -->
+<section class="card">
+ <h2>02 · MARKET OVERVIEW</h2>
+ <div class="metrics">
+  <div class="metric"><small>SPY</small><strong id="mSPY">--</strong><em id="mSPYAge">Waiting</em></div>
+  <div class="metric"><small>QQQ</small><strong id="mQQQ">--</strong><em id="mQQQAge">Waiting</em></div>
+  <div class="metric"><small>IWM</small><strong id="mIWM">--</strong><em id="mIWMAge">Waiting</em></div>
+  <div class="metric"><small>DIA</small><strong id="mDIA">--</strong><em id="mDIAAge">Waiting</em></div>
+  <div class="metric"><small>VIX</small><strong id="mVIX">--</strong><em>VIX ต้องมีข้อมูลที่รองรับ</em></div>
+ </div>
+ <p class="note">ราคาจะแสดงเฉพาะเมื่อ API ส่งข้อมูลจริงเท่านั้น VIX ยังไม่มีการสร้างราคาแทนหาก Worker ไม่ได้ให้ข้อมูล</p>
 </section>
 
-<!-- 03 DAY TRADE -->
-<section class="panel" id="dayTrade">
-<div class="section-tag">STRATEGY A</div>
-<h2>03 · DAY TRADE PRO ENGINE</h2>
-<div class="grid">
-<div class="metric"><small>1 MIN TREND</small><strong id="day1">--</strong></div>
-<div class="metric"><small>5 MIN TREND</small><strong id="day5">--</strong></div>
-<div class="metric"><small>15 MIN TREND</small><strong id="day15">--</strong></div>
-<div class="metric"><small>30 MIN TREND</small><strong id="day30">--</strong></div>
-</div>
-<hr>
-<div class="grid">
-<div class="metric"><small>TREND STRENGTH</small><strong id="dayStrength">--</strong></div>
-<div class="metric"><small>MOMENTUM</small><strong id="dayMomentum">--</strong></div>
-<div class="metric"><small>MARKET REGIME</small><strong id="dayRegime">--</strong></div>
-<div class="metric"><small>ENTRY QUALITY</small><strong id="dayQuality">--</strong></div>
-</div>
-<p class="note" id="dayReason">
-รอข้อมูลครบจากกรอบเวลาทั้งสี่
-</p>
+<!-- 03 CHART -->
+<section class="card">
+ <div class="row between">
+  <h2>03 · ADVANCED CANDLESTICK CHART</h2>
+  <span class="badge" id="chartStatus">NO DATA</span>
+ </div>
+ <div class="grid3">
+  <div><label>Symbol</label><select id="symbol"></select></div>
+  <div><label>Timeframe</label>
+   <select id="timeframe">
+    <option>1Min</option><option selected>5Min</option><option>15Min</option>
+    <option>30Min</option><option>1Hour</option><option>4Hour</option><option>1Day</option>
+   </select>
+  </div>
+  <div><label>Bars</label><select id="barLimit"><option>100</option><option selected>200</option><option>500</option><option>1000</option></select></div>
+ </div>
+ <div class="row" style="margin:10px 0">
+  <button onclick="loadAnalysis()">LOAD CHART & ANALYSIS</button>
+  <button class="secondary" onclick="toggleEMA('ema9')">EMA 9</button>
+  <button class="secondary" onclick="toggleEMA('ema21')">EMA 21</button>
+  <button class="secondary" onclick="toggleEMA('ema50')">EMA 50</button>
+ </div>
+ <div id="chart" class="chartbox"></div>
+ <p class="note" id="chartMessage">Candlestick และ EMA จะคำนวณจากแท่งราคาที่ได้รับจาก Alpaca เท่านั้น</p>
 </section>
 
-<!-- 04 SWING -->
-<section class="panel" id="swingTrade">
-<div class="section-tag">STRATEGY B</div>
-<h2>04 · SWING TRADE PRO ENGINE</h2>
-<div class="grid">
-<div class="metric"><small>1 HOUR</small><strong id="swing1h">--</strong></div>
-<div class="metric"><small>4 HOURS</small><strong id="swing4h">--</strong></div>
-<div class="metric"><small>1 DAY</small><strong id="swing1d">--</strong></div>
-<div class="metric"><small>SWING DIRECTION</small><strong id="swingDirection">--</strong></div>
-</div>
-<hr>
-<div class="grid">
-<div class="metric"><small>SWING ENTRY</small><strong id="swingEntry">--</strong></div>
-<div class="metric"><small>SWING STOP</small><strong id="swingStop">--</strong></div>
-<div class="metric"><small>SWING TARGET 1</small><strong id="swingTP1">--</strong></div>
-<div class="metric"><small>SWING TARGET 2</small><strong id="swingTP2">--</strong></div>
-</div>
-<p class="note" id="swingReason">
-ระบบ Swing ต้องใช้ข้อมูล 1H / 4H / 1D ที่เพียงพอ
-</p>
+<!-- 04 TECHNICAL -->
+<section class="card">
+ <h2>04 · TECHNICAL INDICATORS</h2>
+ <div class="metrics">
+  <div class="metric"><small>EMA 9</small><strong id="ema9v">--</strong></div>
+  <div class="metric"><small>EMA 21</small><strong id="ema21v">--</strong></div>
+  <div class="metric"><small>EMA 50</small><strong id="ema50v">--</strong></div>
+  <div class="metric"><small>RSI 14</small><strong id="rsiV">--</strong></div>
+  <div class="metric"><small>ATR 14</small><strong id="atrV">--</strong></div>
+  <div class="metric"><small>ADX 14</small><strong id="adxV">--</strong></div>
+  <div class="metric"><small>VWAP</small><strong id="vwapV">--</strong></div>
+  <div class="metric"><small>VOLUME RATIO</small><strong id="volRatio">--</strong></div>
+  <div class="metric"><small>TREND</small><strong id="trendV">WAIT</strong></div>
+  <div class="metric"><small>SUPPORT</small><strong id="supportV">--</strong></div>
+ </div>
 </section>
 
-<!-- 05 QUOTE -->
-<div class="layout">
-<section class="panel">
-<h2>05 · UNDERLYING LIVE QUOTE</h2>
-<div class="grid">
-<div class="metric"><small>LAST TRADE</small><strong id="lastPrice">--</strong></div>
-<div class="metric"><small>BID / ASK</small><strong id="bidAsk">--</strong></div>
-<div class="metric"><small>TRADE AGE</small><strong id="tradeAge">--</strong></div>
-<div class="metric"><small>QUOTE AGE</small><strong id="quoteAge">--</strong></div>
-</div>
-<p class="note" id="quoteWarning">รอข้อมูลราคา</p>
+<!-- 05 MTF -->
+<section class="card">
+ <h2>05 · MULTI-TIMEFRAME ANALYSIS</h2>
+ <div class="row">
+  <button onclick="loadMTF()">ANALYZE MTF</button>
+  <span class="badge" id="mtfScore">SCORE --</span>
+ </div>
+ <div class="tablewrap" style="margin-top:10px">
+  <table><thead><tr><th>TIMEFRAME</th><th>PRICE</th><th>EMA 9/21</th><th>RSI</th><th>ADX</th><th>TREND</th></tr></thead>
+  <tbody id="mtfTable"><tr><td colspan="6">รอโหลดข้อมูล</td></tr></tbody></table>
+ </div>
 </section>
 
-<section class="panel">
-<h2>06 · TECHNICAL INDICATORS</h2>
-<div class="grid">
-<div class="metric"><small>EMA 9</small><strong id="ema9">--</strong></div>
-<div class="metric"><small>EMA 21</small><strong id="ema21">--</strong></div>
-<div class="metric"><small>EMA 50</small><strong id="ema50">--</strong></div>
-<div class="metric"><small>VWAP</small><strong id="vwap">--</strong></div>
-<div class="metric"><small>RSI 14</small><strong id="rsi">--</strong></div>
-<div class="metric"><small>ATR 14</small><strong id="atr">--</strong></div>
-<div class="metric"><small>VOLUME RATIO</small><strong id="volumeRatio">--</strong></div>
-<div class="metric"><small>ADX</small><strong id="adx">--</strong></div>
-</div>
-</section>
-</div>
-
-<!-- 07 CHART -->
-<section class="panel" id="chartPanel">
-<h2>07 · PROFESSIONAL CANDLESTICK CHART</h2>
-<div id="chart"></div>
-<div class="row" style="margin-top:9px">
-<span class="badge">EMA 9</span>
-<span class="badge">EMA 21</span>
-<span class="badge">EMA 50</span>
-<span class="badge">VWAP</span>
-</div>
-<p class="note">
-กราฟแสดงข้อมูลแท่งเทียนจาก Worker โดยตรง
-เวลาของแท่งเทียนต้องผ่านการตรวจสอบก่อนแสดงผล
-</p>
+<!-- 06 TRADE SETUP -->
+<section class="card">
+ <h2>06 · TRADE DECISION CENTER</h2>
+ <div class="grid3">
+  <div class="metric"><small>SIGNAL</small><strong id="tradeSignal">WAIT</strong></div>
+  <div class="metric"><small>ENTRY</small><strong id="tradeEntry">--</strong></div>
+  <div class="metric"><small>STOP LOSS</small><strong id="tradeStop">--</strong></div>
+  <div class="metric"><small>TAKE PROFIT 1</small><strong id="tradeTP1">--</strong></div>
+  <div class="metric"><small>TAKE PROFIT 2</small><strong id="tradeTP2">--</strong></div>
+  <div class="metric"><small>RISK / REWARD</small><strong id="tradeRR">--</strong></div>
+ </div>
+ <div class="result" id="tradeReason" style="margin-top:10px">รอข้อมูล Indicators และ MTF เพื่อประเมิน</div>
+ <p class="note">สัญญาณเป็นการประเมินทางเทคนิค ไม่ใช่คำสั่งซื้อขาย และจะ WAIT หากข้อมูลไม่สดหรือไม่เพียงพอ</p>
 </section>
 
-<!-- 08 MTF -->
-<section class="panel">
-<h2>08 · MULTI TIMEFRAME VALIDATION</h2>
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>TIMEFRAME</th><th>CLOSE</th><th>EMA 9</th>
-<th>EMA 21</th><th>TREND</th><th>DATA AGE</th>
-</tr>
-</thead>
-<tbody id="mtfTable">
-<tr><td colspan="6">รอข้อมูล</td></tr>
-</tbody>
-</table>
-</div>
+<!-- 07 OPTIONS -->
+<section class="card">
+ <h2>07 · OPTIONS DECISION CENTER</h2>
+ <div class="grid4">
+  <div><label>Option Type</label><select id="optionType"><option value="all">CALL + PUT</option><option value="call">CALL</option><option value="put">PUT</option></select></div>
+  <div><label>Expiration Date</label><input id="expiration" type="date"></div>
+  <div><label>Max Spread %</label><input id="maxSpread" type="number" value="15" min="0" max="100"></div>
+  <div><label>Max Quote Age (sec)</label><input id="maxOptionAge" type="number" value="120" min="1"></div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button onclick="loadOptions()">LOAD OPTIONS CHAIN</button>
+  <button class="secondary" onclick="rankOptions()">RANK CONTRACTS</button>
+ </div>
+ <div class="metrics" style="margin-top:10px">
+  <div class="metric"><small>TOTAL CONTRACTS</small><strong id="optionCount">0</strong></div>
+  <div class="metric"><small>CALL</small><strong id="callCount">0</strong></div>
+  <div class="metric"><small>PUT</small><strong id="putCount">0</strong></div>
+  <div class="metric"><small>SCREENING VALID</small><strong id="optionValid">0</strong></div>
+  <div class="metric"><small>FEED</small><strong>INDICATIVE</strong></div>
+ </div>
+ <div class="tablewrap" style="margin-top:10px">
+  <table><thead><tr>
+   <th>CONTRACT</th><th>TYPE</th><th>STRIKE</th><th>EXPIRY</th>
+   <th>BID</th><th>ASK</th><th>SPREAD%</th><th>DELTA</th>
+   <th>GAMMA</th><th>THETA</th><th>VEGA</th><th>IV</th><th>AGE</th><th>STATUS</th>
+  </tr></thead><tbody id="optionsTable"><tr><td colspan="14">ยังไม่มีข้อมูล Options</td></tr></tbody></table>
+ </div>
+ <p class="note" id="optionsWarning">Indicative ไม่ใช่ OPRA Consolidated BBO และไม่ใช่ราคาที่รับประกันการซื้อขายได้</p>
 </section>
 
-<!-- 09 DECISION -->
-<section class="panel" id="decision">
-<h2>09 · MASTER TRADE DECISION CENTER</h2>
-<div class="metric">
-<small>UNDERLYING SYSTEM SIGNAL</small>
-<div class="signal warn" id="signal">WAIT</div>
-<div class="note" id="signalReason">
-รอการตรวจสอบราคาและแนวโน้ม
-</div>
-</div>
-<div class="grid" style="margin-top:10px">
-<div class="metric"><small>ENTRY REFERENCE</small><strong id="entry">--</strong></div>
-<div class="metric"><small>STOP LOSS</small><strong id="stop">--</strong></div>
-<div class="metric"><small>TAKE PROFIT 1</small><strong id="tp1">--</strong></div>
-<div class="metric"><small>TAKE PROFIT 2</small><strong id="tp2">--</strong></div>
-</div>
-<div class="grid" style="margin-top:9px">
-<div class="metric"><small>REWARD / RISK</small><strong id="rrRatio">--</strong></div>
-<div class="metric"><small>INVALIDATION</small><strong id="invalidation">--</strong></div>
-</div>
-<p class="note">
-Signal เป็น Bias ของหุ้นแม่ ไม่ใช่การรับรองกำไรหรือคำสั่งซื้อ Options
-</p>
+<!-- 08 GREEKS -->
+<section class="card">
+ <h2>08 · GREEKS ANALYZER</h2>
+ <div class="grid3">
+  <div class="metric"><small>DELTA</small><strong id="gDelta">--</strong></div>
+  <div class="metric"><small>GAMMA</small><strong id="gGamma">--</strong></div>
+  <div class="metric"><small>THETA</small><strong id="gTheta">--</strong></div>
+  <div class="metric"><small>VEGA</small><strong id="gVega">--</strong></div>
+  <div class="metric"><small>RHO</small><strong id="gRho">--</strong></div>
+  <div class="metric"><small>IV</small><strong id="gIV">--</strong></div>
+ </div>
+ <p class="note" id="greeksNote">เลือก Contract จาก Options Chain เพื่อดู Greeks หากไม่มีข้อมูลจะไม่ประมาณค่าแทน</p>
 </section>
 
-<!-- CONTINUE IN PART 2 -->
+<!-- 09 VOLATILITY -->
+<section class="card">
+ <h2>09 · VOLATILITY ANALYZER</h2>
+ <div class="grid3">
+  <div class="metric"><small>REALIZED VOLATILITY</small><strong id="rvValue">--</strong></div>
+  <div class="metric"><small>ATR %</small><strong id="atrPercent">--</strong></div>
+  <div class="metric"><small>IV / RV</small><strong id="ivrvValue">--</strong></div>
+ </div>
+ <div class="result" id="volMessage" style="margin-top:10px">รอข้อมูลความผันผวน</div>
+</section>
+
+<!-- 10 RISK -->
+<section class="card">
+ <h2>10 · RISK MANAGEMENT & POSITION SIZING</h2>
+ <div class="grid4">
+  <div><label>Paper Capital ($)</label><input id="capital" type="number" value="500"></div>
+  <div><label>Risk %</label><input id="riskPercent" type="number" value="2" step=".1"></div>
+  <div><label>Entry Premium ($)</label><input id="riskEntry" type="number" step=".01"></div>
+  <div><label>Stop Premium ($)</label><input id="riskStop" type="number" step=".01"></div>
+ </div>
+ <button style="margin-top:10px" onclick="calculateRisk()">CALCULATE POSITION SIZE</button>
+ <div class="result" id="riskResult" style="margin-top:10px">กรอกข้อมูลเพื่อคำนวณความเสี่ยง</div>
+</section>
+
+<!-- 11 BACKTEST -->
+<section class="card">
+ <h2>11 · STRATEGY BACKTEST</h2>
+ <div class="row">
+  <button onclick="runBacktest()">RUN EMA 9/21 BACKTEST</button>
+  <span class="badge">NEXT BAR ENTRY · STOP FIRST</span>
+ </div>
+ <div class="grid4" style="margin-top:10px">
+  <div class="metric"><small>TRADES</small><strong id="btTrades">--</strong></div>
+  <div class="metric"><small>WIN RATE</small><strong id="btWin">--</strong></div>
+  <div class="metric"><small>NET R</small><strong id="btNet">--</strong></div>
+  <div class="metric"><small>MAX DRAWDOWN R</small><strong id="btDD">--</strong></div>
+ </div>
+ <p class="note">Backtest นี้เป็นการจำลองหุ้นแม่ด้วย EMA crossover ไม่ใช่ผลตอบแทน Options จริง ไม่รวม IV, Premium, Spread, Slippage, Fees และ Gap Risk</p>
+</section>
+
+<!-- 12 AUTO -->
+<section class="card">
+ <h2>12 · AUTO SIGNAL MONITOR</h2>
+ <div class="grid3">
+  <div><label>Refresh Interval</label><select id="autoInterval"><option value="30">30 Seconds</option><option value="60" selected>60 Seconds</option><option value="120">120 Seconds</option><option value="300">300 Seconds</option></select></div>
+  <div class="metric"><small>AUTO STATUS</small><strong id="autoStatus">STOPPED</strong></div>
+  <div class="metric"><small>LAST CHECK</small><strong id="autoLast">--</strong></div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button onclick="startAuto()">START MONITOR</button>
+  <button class="danger" onclick="stopAuto()">STOP</button>
+  <button class="secondary" onclick="enableNotify()">ENABLE NOTIFICATIONS</button>
+ </div>
+ <div class="result" id="autoSignal" style="margin-top:10px">ยังไม่เริ่ม Monitor</div>
+ <p class="note">Monitor ทำงานขณะหน้าเว็บเปิดอยู่เท่านั้น การแจ้งเตือนขึ้นกับสิทธิ์ Browser และ iOS</p>
+</section>
+
+<!-- 13 JOURNAL -->
+<section class="card">
+ <h2>13 · PAPER JOURNAL</h2>
+ <div class="grid4">
+  <div><label>Symbol</label><input id="jSymbol" placeholder="SPY"></div>
+  <div><label>Side</label><select id="jSide"><option>CALL</option><option>PUT</option></select></div>
+  <div><label>Entry</label><input id="jEntry" type="number" step=".01"></div>
+  <div><label>Exit</label><input id="jExit" type="number" step=".01"></div>
+ </div>
+ <div class="grid2" style="margin-top:9px">
+  <div><label>Reason / Notes</label><input id="jNotes" placeholder="เหตุผลในการเข้าเทรด"></div>
+  <div class="row" style="align-items:end"><button onclick="addJournal()">SAVE JOURNAL</button><button class="secondary" onclick="exportJournal()">EXPORT CSV</button></div>
+ </div>
+ <div class="tablewrap" style="margin-top:10px">
+  <table><thead><tr><th>TIME</th><th>SYMBOL</th><th>SIDE</th><th>ENTRY</th><th>EXIT</th><th>P/L</th><th>NOTES</th></tr></thead><tbody id="journalTable"></tbody></table>
+ </div>
+</section>
+
+<!-- 14 SYSTEM -->
+<section class="card">
+ <h2>14 · SYSTEM HEALTH & DIAGNOSTICS</h2>
+ <div class="grid3">
+  <div class="metric"><small>LAST API ERROR</small><strong id="lastError">NONE</strong></div>
+  <div class="metric"><small>BAR VALIDATION</small><strong id="barValidation">WAIT</strong></div>
+  <div class="metric"><small>REQUEST STATE</small><strong id="requestState">IDLE</strong></div>
+ </div>
+ <div class="result" id="diagnostics" style="margin-top:10px">System Diagnostics พร้อมใช้งาน</div>
+</section>
+
 </main>
-</body>
-</html>
-<!-- 10 · OPTIONS CHAIN SCANNER -->
-<section class="panel" id="options">
-<h2>10 · OPTIONS CHAIN SCANNER</h2>
-<div class="row">
- <div class="field">
-  <label>Option Type</label>
-  <select id="optionType">
-   <option value="">CALL + PUT</option>
-   <option value="call">CALL</option>
-   <option value="put">PUT</option>
-  </select>
- </div>
- <div class="field">
-  <label>Expiration Date</label>
-  <input id="expiration" type="date">
- </div>
- <div class="field">
-  <label>Maximum Spread %</label>
-  <input id="maxSpread" type="number" min="0.1" max="100" value="10">
- </div>
- <div class="field">
-  <label>Maximum Quote Age (sec)</label>
-  <input id="maxOptionAge" type="number" min="1" value="30">
- </div>
-</div>
-<div class="row" style="margin-top:10px">
- <button onclick="loadOptions()">LOAD OPTIONS CHAIN</button>
- <button class="secondary" onclick="rankOptions()">RANK CONTRACTS</button>
-</div>
-<p class="note" id="optionsWarning">ยังไม่ได้โหลด Options Chain</p>
-<div class="grid">
- <div class="metric"><small>TOTAL CONTRACTS</small><strong id="optionCount">--</strong></div>
- <div class="metric"><small>VALID QUOTES</small><strong id="optionValid">--</strong></div>
- <div class="metric"><small>CALL COUNT</small><strong id="callCount">--</strong></div>
- <div class="metric"><small>PUT COUNT</small><strong id="putCount">--</strong></div>
-</div>
-<div class="tablewrap" style="margin-top:10px">
-<table>
-<thead>
-<tr><th>CONTRACT</th><th>BID</th><th>ASK</th><th>SPREAD</th><th>DELTA</th><th>IV</th><th>AGE</th><th>STATUS</th></tr>
-</thead>
-<tbody id="optionsTable"><tr><td colspan="8">ไม่มีข้อมูล</td></tr></tbody>
-</table>
-</div>
-<p class="note">
-การจัดอันดับเป็นเพียงการคัดกรองตามข้อมูลที่ได้รับ ไม่ได้ยืนยันว่าจะซื้อขายได้ที่ราคา Bid/Ask ที่แสดง
-</p>
-</section>
-
-<!-- 11 · CONTRACT ANALYZER -->
-<section class="panel">
-<h2>11 · SELECTED CONTRACT ANALYZER</h2>
-<div class="metric">
-<small>SELECTED CONTRACT</small>
-<strong id="selectedContract">ยังไม่ได้เลือก</strong>
-</div>
-<div class="grid" style="margin-top:9px">
- <div class="metric"><small>BID</small><strong id="optBid">--</strong></div>
- <div class="metric"><small>ASK</small><strong id="optAsk">--</strong></div>
- <div class="metric"><small>MID PRICE</small><strong id="optMid">--</strong></div>
- <div class="metric"><small>SPREAD %</small><strong id="optSpread">--</strong></div>
- <div class="metric"><small>DELTA</small><strong id="optDelta">--</strong></div>
- <div class="metric"><small>GAMMA</small><strong id="optGamma">--</strong></div>
- <div class="metric"><small>THETA</small><strong id="optTheta">--</strong></div>
- <div class="metric"><small>VEGA</small><strong id="optVega">--</strong></div>
- <div class="metric"><small>IV</small><strong id="optIV">--</strong></div>
- <div class="metric"><small>QUOTE AGE</small><strong id="optAge">--</strong></div>
- <div class="metric"><small>OPEN INTEREST</small><strong id="optOI">--</strong></div>
- <div class="metric"><small>VOLUME</small><strong id="optVolume">--</strong></div>
-</div>
-<div class="metric" style="margin-top:9px">
- <small>CONTRACT QUALITY</small>
- <strong id="optStatus">NOT SELECTED</strong>
- <p class="note" id="optReason">เลือกสัญญาเพื่อวิเคราะห์</p>
-</div>
-</section>
-
-<!-- 12 · OPTIONS P/L CALCULATOR -->
-<section class="panel">
-<h2>12 · OPTIONS P/L CALCULATOR</h2>
-<div class="row">
- <div class="field">
-  <label>Entry Premium ($)</label>
-  <input id="plEntry" type="number" step="0.01" placeholder="เช่น 1.50">
- </div>
- <div class="field">
-  <label>Exit Premium ($)</label>
-  <input id="plExit" type="number" step="0.01" placeholder="เช่น 2.00">
- </div>
- <div class="field">
-  <label>Contracts</label>
-  <input id="plContracts" type="number" min="1" value="1">
- </div>
- <div class="field">
-  <label>Fees ($)</label>
-  <input id="plFees" type="number" min="0" step="0.01" value="1.30">
- </div>
-</div>
-<button style="margin-top:10px" onclick="calculatePL()">CALCULATE P/L</button>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>ENTRY COST</small><strong id="plCost">--</strong></div>
- <div class="metric"><small>EXIT VALUE</small><strong id="plValue">--</strong></div>
- <div class="metric"><small>NET P/L</small><strong id="plNet">--</strong></div>
- <div class="metric"><small>RETURN %</small><strong id="plReturn">--</strong></div>
-</div>
-<p class="note">คำนวณจาก Premium × 100 × จำนวนสัญญา หักค่าธรรมเนียมที่กรอก ไม่รวมภาษีและ Slippage ที่ไม่ทราบ</p>
-</section>
-
-<!-- 13 · RISK MANAGER -->
-<section class="panel" id="risk">
-<h2>13 · CONSERVATIVE RISK MANAGER</h2>
-<div class="row">
- <div class="field">
-  <label>Account Capital ($)</label>
-  <input id="capital" type="number" min="1" value="100">
- </div>
- <div class="field">
-  <label>Risk per Trade (%)</label>
-  <input id="riskPct" type="number" min="0.1" max="2" step="0.1" value="0.5">
- </div>
- <div class="field">
-  <label>Buying Power Limit (%)</label>
-  <input id="buyPct" type="number" min="1" max="100" value="20">
- </div>
-</div>
-<div class="row" style="margin-top:9px">
- <div class="field">
-  <label>Option Entry Premium ($)</label>
-  <input id="riskEntry" type="number" min="0" step="0.01">
- </div>
- <div class="field">
-  <label>Option Stop Premium ($)</label>
-  <input id="riskStop" type="number" min="0" step="0.01">
- </div>
- <div class="field">
-  <label>Fees per Contract ($)</label>
-  <input id="fees" type="number" min="0" step="0.01" value="1.30">
- </div>
-</div>
-<button style="margin-top:10px" onclick="calculateRisk()">CALCULATE POSITION SIZE</button>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>MAX RISK</small><strong id="maxRisk">$0.50</strong></div>
- <div class="metric"><small>BUYING POWER LIMIT</small><strong id="buyLimit">$20.00</strong></div>
- <div class="metric"><small>RISK PER CONTRACT</small><strong id="riskPer">--</strong></div>
- <div class="metric"><small>MAX CONTRACTS</small><strong id="positionSize">--</strong></div>
-</div>
-<div class="metric" style="margin-top:9px">
- <small>RISK DECISION</small>
- <strong id="riskDecision">WAIT</strong>
- <p class="note" id="riskResult">
- ค่าเริ่มต้นทุนจำลอง $100 ความเสี่ยง 0.5% ต่อครั้ง
- </p>
-</div>
-<p class="note">
-Options multiplier 100. จำนวนสัญญาจะเป็นศูนย์เมื่อแม้แต่หนึ่งสัญญาก็เกินงบ
-Stop Premium ไม่รับประกันว่าจะขายได้ตามราคา และอาจขาดทุนเกินแผน
-</p>
-</section>
-
-<!-- 14 · VOLATILITY ANALYZER -->
-<section class="panel">
-<h2>14 · VOLATILITY ANALYZER</h2>
-<div class="grid">
- <div class="metric"><small>ATR 14</small><strong id="volATR">--</strong></div>
- <div class="metric"><small>ATR %</small><strong id="volATRpct">--</strong></div>
- <div class="metric"><small>REALIZED VOLATILITY</small><strong id="realizedVol">--</strong></div>
- <div class="metric"><small>VOLATILITY REGIME</small><strong id="volRegime">--</strong></div>
-</div>
-<div class="metric" style="margin-top:9px">
- <small>VOLATILITY INTERPRETATION</small>
- <p class="note" id="volReason">รอข้อมูลย้อนหลังเพียงพอ</p>
-</div>
-</section>
-
-<!-- 15 · EXPECTED MOVE -->
-<section class="panel">
-<h2>15 · EXPECTED MOVE & IV ANALYSIS</h2>
-<div class="row">
- <div class="field">
-  <label>Underlying Price ($)</label>
-  <input id="expectedPrice" type="number" step="0.01">
- </div>
- <div class="field">
-  <label>Implied Volatility (%)</label>
-  <input id="expectedIV" type="number" step="0.1" placeholder="ต้องมี IV จากแหล่งข้อมูล">
- </div>
- <div class="field">
-  <label>Days to Expiration</label>
-  <input id="expectedDays" type="number" min="1" value="1">
- </div>
-</div>
-<button style="margin-top:10px" onclick="calculateExpectedMove()">CALCULATE EXPECTED MOVE</button>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>EXPECTED MOVE ($)</small><strong id="expectedMove">--</strong></div>
- <div class="metric"><small>UPPER RANGE</small><strong id="expectedUpper">--</strong></div>
- <div class="metric"><small>LOWER RANGE</small><strong id="expectedLower">--</strong></div>
- <div class="metric"><small>INPUT STATUS</small><strong id="expectedStatus">WAIT</strong></div>
-</div>
-<p class="note">เป็นค่าประมาณจาก IV ไม่ใช่การพยากรณ์ทิศทางราคา และจะไม่ใส่ IV ให้เองหากไม่มีข้อมูลจริง</p>
-</section>
-
-<!-- 16 · EVENT / IV CRUSH -->
-<section class="panel">
-<h2>16 · EVENT & IV CRUSH SIMULATOR</h2>
-<div class="row">
- <div class="field">
-  <label>Current IV (%)</label>
-  <input id="crushIV" type="number" step="0.1">
- </div>
- <div class="field">
-  <label>IV After Event (%)</label>
-  <input id="afterIV" type="number" step="0.1">
- </div>
- <div class="field">
-  <label>Option Vega</label>
-  <input id="crushVega" type="number" step="0.001">
- </div>
- <div class="field">
-  <label>Contracts</label>
-  <input id="crushContracts" type="number" min="1" value="1">
- </div>
-</div>
-<button style="margin-top:10px" onclick="calculateCrush()">SIMULATE IV CHANGE</button>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>IV CHANGE</small><strong id="ivChange">--</strong></div>
- <div class="metric"><small>EST. VEGA P/L</small><strong id="vegaPL">--</strong></div>
-</div>
-<p class="note">จำลองเฉพาะผลกระทบจาก Vega แบบประมาณการ ไม่รวม Delta, Gamma, Theta, skew และการเปลี่ยนแปลงราคาหุ้น</p>
-</section>
-
-<!-- 17 · SUPPORT / RESISTANCE -->
-<section class="panel">
-<h2>17 · SUPPORT & RESISTANCE</h2>
-<div class="grid">
- <div class="metric"><small>SUPPORT 1</small><strong id="support1">--</strong></div>
- <div class="metric"><small>SUPPORT 2</small><strong id="support2">--</strong></div>
- <div class="metric"><small>RESISTANCE 1</small><strong id="resistance1">--</strong></div>
- <div class="metric"><small>RESISTANCE 2</small><strong id="resistance2">--</strong></div>
-</div>
-<p class="note">คำนวณจากช่วง High/Low ย้อนหลัง ไม่ใช่ระดับรับประกันว่าจะเกิดการกลับตัว</p>
-</section>
-
-<!-- 18 · TRADE JOURNAL -->
-<section class="panel" id="journal">
-<h2>18 · TRADE JOURNAL · MANUAL RECORD</h2>
-<div class="row">
- <div class="field">
-  <label>Symbol / Contract</label>
-  <input id="journalSymbol" placeholder="เช่น SPY หรือ SPY...">
- </div>
- <div class="field">
-  <label>Direction</label>
-  <select id="journalDirection">
-   <option>CALL</option><option>PUT</option>
-  </select>
- </div>
- <div class="field">
-  <label>Entry Premium</label>
-  <input id="journalEntry" type="number" step="0.01">
- </div>
- <div class="field">
-  <label>Exit Premium</label>
-  <input id="journalExit" type="number" step="0.01">
- </div>
- <div class="field">
-  <label>Contracts</label>
-  <input id="journalContracts" type="number" min="1" value="1">
- </div>
-</div>
-<div class="row" style="margin-top:9px">
- <div class="field">
-  <label>Notes</label>
-  <input id="journalNotes" placeholder="เหตุผลเข้าเทรด / สภาพตลาด">
- </div>
- <button onclick="addJournal()">SAVE RECORD</button>
-</div>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>TRADES RECORDED</small><strong id="journalCount">0</strong></div>
- <div class="metric"><small>WIN RATE</small><strong id="journalWinRate">--</strong></div>
- <div class="metric"><small>TOTAL P/L</small><strong id="journalPnL">$0.00</strong></div>
- <div class="metric"><small>PROFIT FACTOR</small><strong id="journalPF">--</strong></div>
-</div>
-<div class="tablewrap" style="margin-top:10px">
-<table>
-<thead>
-<tr><th>DATE</th><th>CONTRACT</th><th>TYPE</th><th>ENTRY</th><th>EXIT</th><th>QTY</th><th>P/L</th><th>ACTION</th></tr>
-</thead>
-<tbody id="journalTable"><tr><td colspan="8">ยังไม่มีรายการ</td></tr></tbody>
-</table>
-</div>
-<button class="danger" style="margin-top:10px" onclick="clearJournal()">CLEAR JOURNAL</button>
-<p class="note">Journal เก็บใน Local Storage ของเบราว์เซอร์เครื่องนี้เท่านั้น ไม่ได้ส่งไปยัง Broker</p>
-</section>
-
-<!-- 19 · BACKTEST -->
-<section class="panel">
-<h2>19 · HISTORICAL STRATEGY REVIEW</h2>
-<div class="row">
- <div class="field">
-  <label>Backtest Profile</label>
-  <select id="backtestProfile">
-   <option value="ema">EMA 9 / 21 Cross</option>
-   <option value="trend">EMA + RSI Trend Filter</option>
-  </select>
- </div>
- <div class="field">
-  <label>Risk / Reward Target</label>
-  <select id="backtestRR">
-   <option value="1.5">1 : 1.5</option>
-   <option value="2">1 : 2</option>
-   <option value="3">1 : 3</option>
-  </select>
- </div>
-</div>
-<button style="margin-top:10px" onclick="runBacktest()">RUN HISTORICAL TEST</button>
-<div class="grid" style="margin-top:10px">
- <div class="metric"><small>TRADES</small><strong id="btTrades">--</strong></div>
- <div class="metric"><small>WIN RATE</small><strong id="btWin">--</strong></div>
- <div class="metric"><small>NET R</small><strong id="btNetR">--</strong></div>
- <div class="metric"><small>MAX DRAWDOWN</small><strong id="btDD">--</strong></div>
-</div>
-<p class="note" id="btWarning">
-Backtest เป็นการจำลองจากแท่งเทียนย้อนหลัง ไม่ใช่ผล Options จริง
-ไม่รวม Premium, Spread, IV, Slippage และค่าธรรมเนียมที่ไม่ได้จำลอง
-</p>
-</section>
-
-<!-- 20 · SYSTEM HEALTH -->
-<section class="panel" id="health">
-<h2>20 · SYSTEM HEALTH & DATA VALIDATION</h2>
-<div class="status"><span>Worker</span><strong id="healthStatus">--</strong></div>
-<div class="status"><span>Underlying Quote</span><strong id="healthQuote">--</strong></div>
-<div class="status"><span>Bars</span><strong id="healthBars">--</strong></div>
-<div class="status"><span>Day Trade MTF</span><strong id="healthDay">--</strong></div>
-<div class="status"><span>Swing MTF</span><strong id="healthSwing">--</strong></div>
-<div class="status"><span>Options</span><strong id="healthOptions">--</strong></div>
-<div class="status"><span>Execution</span><strong class="good">MANUAL ONLY</strong></div>
-<p class="note" id="healthWarning">
-ระบบจะใช้ WAIT เมื่อข้อมูลไม่ครบหรือไม่ผ่านการตรวจสอบ
-</p>
-</section>
-
 <footer>
-OPTIONS DESK PRO V58 FINAL LIVE ULTIMATE<br>
-Market data is informational · No automatic order execution
+ OPTIONS DESK PRO V58 FINAL LIVE ULTIMATE · READ-ONLY MARKET DATA · PAPER SIMULATION ONLY.
+ ไม่ใช่คำแนะนำการลงทุน · ตรวจสอบสิทธิ์ข้อมูลและ Quote Freshness ก่อนตัดสินใจทุกครั้ง
 </footer>
+
 <script>
 "use strict";
 
-/* ==========================================
-   V58 CORE ENGINE
-========================================== */
+const VERSION="OPTIONS DESK PRO V58 FINAL LIVE ULTIMATE";
+const SYMBOLS=["SPY","QQQ","IWM","DIA","NVDA","AMD","MU","AVGO","AAPL","MSFT","PLTR","ORCL","CRWD","SNOW","APP","TSLA","HOOD","COIN","SOFI","IREN","WULF","SMCI","AMZN","META","GOOGL","NFLX","JPM","XOM","QCOM","LLY"];
 
-const $ = id => document.getElementById(id);
-
-const S = {
- connected:false,
- auto:true,
- timer:null,
- bars:[],
- quote:null,
- dayMTF:[],
- swingMTF:[],
- options:[],
- selected:null,
- chart:null,
- candle:null,
- emaLines:{},
- vwapLine:null,
- request:0,
- journal:[]
+const $=id=>document.getElementById(id);
+const S={
+ connected:false,worker:"",bars:[],analysis:null,quote:null,
+ options:[],selectedOption:null,mtf:{},request:0,
+ autoTimer:null,refreshing:false,chart:null,
+ candle:null,volume:null,series:{},showEMA:{ema9:true,ema21:true,ema50:true},
+ journal:[],lastError:null
 };
 
-const worker = () => $("workerUrl").value.trim().replace(/\/+$/);
-const symbol = () => $("symbol").value;
-const mode = () => $("mode").value;
-const tf = () => $("timeframe").value;
+const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):"--";
+const num=v=>v===null||v===undefined||v===""?null:Number.isFinite(Number(v))?Number(v):null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const setText=(id,v)=>$(id).textContent=v;
+const now=()=>new Date().toLocaleTimeString("th-TH");
+const url=()=>S.worker.replace(/\/+$/,"");
+const currentSymbol=()=>$("symbol").value;
 
-const num = v => {
- if(v===null||v===undefined||v==="") return null;
- const n=Number(v);
- return Number.isFinite(n)?n:null;
-};
-
-const fmt = (v,n=2) => {
- const x=num(v);
- return x===null?"--":x.toFixed(n);
-};
-
-const show = (id,v) => {
- const el=$(id);
- if(el)el.textContent=String(v);
-};
-
-const age = t => {
- const d=Date.parse(t);
- return Number.isFinite(d)?(Date.now()-d)/1000:Infinity;
-};
-
-function setClass(id,cls){
- const el=$(id);
- if(el)el.className=cls;
-}
-
-function setStatus(id,ok,text){
- show(id,text);
- setClass(id,ok?"good":"bad");
-}
-
-function safeArray(a){
- return Array.isArray(a)?a:[];
-}
-
-async function api(path){
- const url=worker()+path;
- const r=await fetch(url,{cache:"no-store"});
- const d=await r.json().catch(()=>({}));
- if(!r.ok||d.ok===false){
-  throw Error(d.error||("HTTP "+r.status));
- }
- return d;
-}
-
-/* ==========================================
-   CONNECTION
-========================================== */
-
-async function connect(){
- try{
-  if(!worker().startsWith("https://"))
-   throw Error("Worker URL ต้องเป็น HTTPS");
-
-  show("connection","CONNECTING");
-  const h=await api("/api/health");
-
-  if(!h.alpacaConfigured)
-   throw Error("Worker ยังไม่ได้ตั้งค่า Alpaca Secrets");
-
-  if(h.stockFeed&&h.stockFeed!=="iex")
-   throw Error("Worker ไม่ได้ใช้ IEX ตามข้อกำหนด");
-
-  S.connected=true;
-
-  show("connection","CONNECTED");
-  setClass("connection","badge good");
-  show("connectionMessage","เชื่อมต่อ Worker สำเร็จ");
-  show("healthStatus","CONNECTED");
-  show("feedStatus","IEX · INDICATIVE");
-
-  initChart();
-  await refreshAll();
-  startAuto();
-
- }catch(e){
-  S.connected=false;
-  show("connection","CONNECTION ERROR");
-  setClass("connection","badge bad");
-  show("connectionMessage",e.message);
-  show("healthStatus","ERROR");
-  waitSignal("ไม่สามารถเชื่อมต่อข้อมูลตลาด");
- }
-}
-
-function disconnect(){
- S.connected=false;
- if(S.timer)clearInterval(S.timer);
- S.timer=null;
- show("connection","DISCONNECTED");
- show("healthStatus","DISCONNECTED");
- show("connectionMessage","ยกเลิกการเชื่อมต่อแล้ว");
- waitSignal("ระบบถูกตัดการเชื่อมต่อ");
-}
-
-/* ==========================================
-   CHART
-========================================== */
-
-function initChart(){
- if(S.chart)return;
- const el=$("chart");
-
- if(!window.LightweightCharts)
-  throw Error("Lightweight Charts โหลดไม่สำเร็จ");
-
- S.chart=LightweightCharts.createChart(el,{
-  width:el.clientWidth,
-  height:340,
-  layout:{
-   background:{type:"solid",color:"#111a2b"},
-   textColor:"#c4d2e8"
-  },
-  grid:{
-   vertLines:{color:"#202d42"},
-   horzLines:{color:"#202d42"}
-  },
-  rightPriceScale:{borderColor:"#344763"},
-  timeScale:{
-   borderColor:"#344763",
-   timeVisible:true,
-   secondsVisible:false
-  },
-  crosshair:{mode:1}
- });
-
- S.candle=S.chart.addSeries(
-  LightweightCharts.CandlestickSeries,{
-   upColor:"#21d69a",
-   downColor:"#ff6175",
-   borderUpColor:"#21d69a",
-   borderDownColor:"#ff6175",
-   wickUpColor:"#21d69a",
-   wickDownColor:"#ff6175"
-  }
- );
-
- S.emaLines.e9=S.chart.addSeries(
-  LightweightCharts.LineSeries,{
-   color:"#65a7ff",lineWidth:1
-  }
- );
-
- S.emaLines.e21=S.chart.addSeries(
-  LightweightCharts.LineSeries,{
-   color:"#ffc857",lineWidth:1
-  }
- );
-
- S.emaLines.e50=S.chart.addSeries(
-  LightweightCharts.LineSeries,{
-   color:"#bd9cff",lineWidth:1
-  }
- );
-
- S.vwapLine=S.chart.addSeries(
-  LightweightCharts.LineSeries,{
-   color:"#21d69a",lineWidth:1
-  }
- );
-
- if(window.ResizeObserver){
-  new ResizeObserver(()=>{
-   if(S.chart)S.chart.applyOptions({width:el.clientWidth});
-  }).observe(el);
- }
-}
-
-/* ==========================================
-   INDICATORS
-========================================== */
-
-function emaSeries(values,p){
- if(values.length<p)return [];
- const k=2/(p+1);
- let v=values.slice(0,p).reduce((a,b)=>a+b,0)/p;
- const out=Array(p-1).fill(null);
- out.push(v);
- for(let i=p;i<values.length;i++){
-  v=values[i]*k+v*(1-k);
-  out.push(v);
- }
- return out;
-}
-
-function ema(values,p){
- const a=emaSeries(values,p);
- return a.length?a.at(-1):null;
-}
-
-function sma(values,p){
- if(values.length<p)return null;
- return values.slice(-p).reduce((a,b)=>a+b,0)/p;
-}
-
-function rsi(values,p=14){
- if(values.length<=p)return null;
- let gain=0,loss=0;
- for(let i=values.length-p;i<values.length;i++){
-  const d=values[i]-values[i-1];
-  if(d>0)gain+=d;
-  else loss-=d;
- }
- if(loss===0)return gain===0?50:100;
- const rs=(gain/p)/(loss/p);
- return 100-100/(1+rs);
-}
-
-function rsiSeries(values,p=14){
- const out=Array(values.length).fill(null);
- if(values.length<=p)return out;
- for(let i=p;i<values.length;i++){
-  let gain=0,loss=0;
-  for(let j=i-p+1;j<=i;j++){
-   const d=values[j]-values[j-1];
-   if(d>0)gain+=d;
-   else loss-=d;
-  }
-  out[i]=loss===0?(gain===0?50:100):
-   100-100/(1+(gain/p)/(loss/p));
- }
- return out;
-}
-
-function atrSeries(bars,p=14){
- const out=Array(bars.length).fill(null);
- if(bars.length<=p)return out;
- const tr=[];
- for(let i=1;i<bars.length;i++){
-  const b=bars[i],prev=bars[i-1];
-  tr.push(Math.max(
-   b.h-b.l,
-   Math.abs(b.h-prev.c),
-   Math.abs(b.l-prev.c)
-  ));
- }
- let v=tr.slice(0,p).reduce((a,b)=>a+b,0)/p;
- out[p]=v;
- for(let i=p+1;i<bars.length;i++){
-  v=((v*(p-1))+tr[i-1])/p;
-  out[i]=v;
- }
- return out;
-}
-
-function atr(bars,p=14){
- const a=atrSeries(bars,p);
- return a.length?a.at(-1):null;
-}
-
-function calcVWAP(bars){
- if(!bars.length)return null;
-
- const lastDate=String(bars.at(-1).t).slice(0,10);
- const session=bars.filter(b=>
-  String(b.t).slice(0,10)===lastDate
- );
-
- let pv=0,vol=0;
- for(const b of session){
-  const v=Number(b.v)||0;
-  pv+=((b.h+b.l+b.c)/3)*v;
-  vol+=v;
- }
- return vol>0?pv/vol:null;
-}
-
-function volumeRatio(bars,p=20){
- if(bars.length<=p)return null;
- const avg=sma(bars.slice(0,-1).map(b=>b.v),p);
- if(!avg||avg<=0)return null;
- return bars.at(-1).v/avg;
-}
-
-function adx(bars,p=14){
- if(bars.length<=p*2)return null;
-
- const plus=[],minus=[],trs=[];
-
- for(let i=1;i<bars.length;i++){
-  const a=bars[i],b=bars[i-1];
-  const up=a.h-b.h;
-  const down=b.l-a.l;
-
-  plus.push(up>down&&up>0?up:0);
-  minus.push(down>up&&down>0?down:0);
-
-  trs.push(Math.max(
-   a.h-a.l,
-   Math.abs(a.h-b.c),
-   Math.abs(a.l-b.c)
-  ));
- }
-
- const dx=[];
- for(let i=p-1;i<trs.length;i++){
-  const tr=trs.slice(i-p+1,i+1).reduce((a,b)=>a+b,0);
-  if(!tr){dx.push(0);continue;}
-  const pu=100*plus.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/tr;
-  const mi=100*minus.slice(i-p+1,i+1).reduce((a,b)=>a+b,0)/tr;
-  dx.push(pu+mi===0?0:100*Math.abs(pu-mi)/(pu+mi));
- }
- return dx.length>=p?dx.slice(-p).reduce((a,b)=>a+b,0)/p:null;
-}
-
-function trendFor(bars){
- const c=bars.map(b=>b.c);
- const e9=ema(c,9),e21=ema(c,21);
- if(e9===null||e21===null)return "INSUFFICIENT";
- if(e9>e21&&c.at(-1)>e9)return "BULLISH";
- if(e9<e21&&c.at(-1)<e9)return "BEARISH";
- return "SIDEWAYS";
-}
-
-function validateBars(bars){
- if(!Array.isArray(bars)||bars.length<55)return false;
- return bars.every(b=>
-  Number.isFinite(Date.parse(b.t))&&
-  ["o","h","l","c","v"].every(k=>Number.isFinite(Number(b[k])))&&
-  b.h>=b.l&&b.h>=b.o&&b.h>=b.c&&
-  b.l<=b.o&&b.l<=b.c
- );
-}
-
-/* ==========================================
-   QUOTE
-========================================== */
-
-async function loadQuote(){
- const d=await api("/api/quote/"+symbol()+"?feed=iex");
- const t=d.trade||{};
- const q=d.quote||{};
-
- const ta=age(t.timestamp);
- const qa=age(q.timestamp);
-
- const bid=num(q.bid),ask=num(q.ask),price=num(t.price);
-
- const valid=
-  price!==null&&price>0&&
-  bid!==null&&bid>0&&
-  ask!==null&&ask>=bid&&
-  ta>=0&&ta<=15&&
-  qa>=0&&qa<=15;
-
- S.quote={data:d,valid,ta,qa};
-
- show("lastPrice",price===null?"--":"$"+fmt(price));
- show("bidAsk",fmt(bid)+" / "+fmt(ask));
- show("tradeAge",Number.isFinite(ta)?fmt(ta,1)+"s":"--");
- show("quoteAge",Number.isFinite(qa)?fmt(qa,1)+"s":"--");
-
- setStatus("healthQuote",valid?"FRESH":"STALE / INVALID",
-  valid?"FRESH":"STALE / INVALID");
-
- show("quoteWarning",valid?
-  "ราคา Trade และ Quote ผ่านเงื่อนไขเบื้องต้น":
-  "ราคาเก่าหรือไม่สมบูรณ์ ระบบจะไม่เปิดสัญญาณ");
-
- show("updated",new Date().toLocaleTimeString());
-
- return valid;
-}
-
-/* ==========================================
-   BARS & TECHNICAL ANALYSIS
-========================================== */
-
-async function fetchBars(timeframe,limit=150){
- const d=await api(
-  "/api/bars/"+symbol()+
-  "?timeframe="+encodeURIComponent(timeframe)+
-  "&limit="+encodeURIComponent(limit)+
-  "&feed=iex"
- );
- return safeArray(d.bars);
-}
-
-function drawChart(bars){
+function init(){
+ $("symbol").innerHTML=SYMBOLS.map(s=>`<option>${s}</option>`).join("");
  initChart();
-
- const c=bars.map(b=>b.c);
- const e9=emaSeries(c,9);
- const e21=emaSeries(c,21);
- const e50=emaSeries(c,50);
-
- const convert=(values)=>bars.map((b,i)=>({
-  time:Math.floor(Date.parse(b.t)/1000),
-  value:values[i]
- })).filter(x=>Number.isFinite(x.time)&&Number.isFinite(x.value));
-
- const candles=bars.map(b=>({
-  time:Math.floor(Date.parse(b.t)/1000),
-  open:b.o,high:b.h,low:b.l,close:b.c
- }));
-
- if(candles.some(x=>!Number.isFinite(x.time)||x.time<=0))
-  throw Error("Timestamp กราฟผิดรูปแบบ");
-
- S.candle.setData(candles);
- S.emaLines.e9.setData(convert(e9));
- S.emaLines.e21.setData(convert(e21));
- S.emaLines.e50.setData(convert(e50));
-
- const v=calcVWAP(bars);
- if(v!==null){
-  S.vwapLine.setData(bars.map(b=>({
-   time:Math.floor(Date.parse(b.t)/1000),
-   value:v
-  })));
- }else{
-  S.vwapLine.setData([]);
+ loadJournal();
+}
+function initChart(){
+ if(!window.LightweightCharts){setText("chartMessage","ไม่สามารถโหลด Lightweight Charts จาก CDN");return;}
+ const el=$("chart");
+ S.chart=LightweightCharts.createChart(el,{
+  layout:{background:{color:"#091526"},textColor:"#9db0ca"},
+  grid:{vertLines:{color:"#17283d"},horzLines:{color:"#17283d"}},
+  rightPriceScale:{borderColor:"#30435c"},
+  timeScale:{borderColor:"#30435c",timeVisible:true,secondsVisible:false},
+  crosshair:{mode:0}
+ });
+ S.candle=S.chart.addCandlestickSeries({
+  upColor:"#21d6a0",downColor:"#ff637d",
+  borderUpColor:"#21d6a0",borderDownColor:"#ff637d",
+  wickUpColor:"#21d6a0",wickDownColor:"#ff637d"
+ });
+ S.volume=S.chart.addHistogramSeries({
+  priceFormat:{type:"volume"},priceScaleId:"volume",
+  scaleMargins:{top:.82,bottom:0}
+ });
+ ["ema9","ema21","ema50"].forEach((k,i)=>{
+  S.series[k]=S.chart.addLineSeries({
+   color:["#f4c95d","#65a8ff","#b69aff"][i],
+   lineWidth:2,priceLineVisible:false
+  });
+ });
+ window.addEventListener("resize",()=>S.chart.applyOptions({width:el.clientWidth}));
+}
+async function api(path,timeout=20000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const r=await fetch(url()+path,{
+   method:"GET",cache:"no-store",signal:controller.signal,
+   headers:{"Accept":"application/json"}
+  });
+  const body=await r.json().catch(()=>({error:"INVALID_JSON"}));
+  if(!r.ok||body.ok===false)throw new Error(body.error||`HTTP ${r.status}`);
+  return body;
+ }finally{clearTimeout(timer);}
+}
+async function connect(){
+ S.worker=$("workerUrl").value.trim().replace(/\/+$/,"");
+ if(!/^https:\/\/.+/.test(S.worker)){alert("กรุณาใส่ Worker URL ที่เป็น HTTPS");return;}
+ try{
+  const h=await api("/api/health");
+  if(!h.ok||h.version!==VERSION)throw new Error("Worker Version ไม่ตรงกับ V58");
+  if(h.orderExecution!==false)throw new Error("Worker safety mode ไม่ถูกต้อง");
+  if(h.stockFeed!==$("stockFeed").value)throw new Error("Stock Feed ใน Worker ไม่ตรงกับหน้าเว็บ");
+  S.connected=true;
+  setText("apiState","CONNECTED · V58");
+  setText("apiMetric","ONLINE");
+  setText("stockMetric",h.stockFeed.toUpperCase());
+  setText("optionsMetric",h.optionsFeed.toUpperCase());
+  setText("feedState",h.stockFeed.toUpperCase()+" / "+h.optionsFeed.toUpperCase());
+  setText("connectionMessage","เชื่อมต่อ Worker สำเร็จ · Read-only · ไม่มี Order Execution");
+  updateClock(h.clock);
+  setText("lastError","NONE");
+  localStorage.setItem("options_v58_worker",S.worker);
+ }catch(e){
+  S.connected=false;S.lastError=e.message;
+  setText("apiState","CONNECTION ERROR");
+  setText("apiMetric","ERROR");
+  setText("lastError",e.message);
+  setText("connectionMessage",e.message);
  }
+}
+function disconnect(){
+ S.connected=false;stopAuto();
+ setText("apiState","DISCONNECTED");
+ setText("apiMetric","OFFLINE");
+ setText("connectionMessage","ตัดการเชื่อมต่อแล้ว");
+}
+function updateClock(clock){
+ if(!clock){setText("clockMetric","UNKNOWN");return;}
+ setText("clockMetric",clock.available?(clock.isOpen?"OPEN":"CLOSED"):"UNKNOWN");
+ setText("marketState",clock.available?(clock.isOpen?"MARKET OPEN":"MARKET CLOSED"):"CLOCK UNKNOWN");
+}
+async function loadQuote(symbol){
+ const q=await api("/api/quote/"+encodeURIComponent(symbol));
+ const trade=q.trade,quote=q.quote;
+ const price=num(trade?.price);
+ if(price!==null){
+  const id="m"+symbol;
+  if($(id))setText(id,fmt(price));
+ }
+ if($("m"+symbol+"Age"))setText("m"+symbol+"Age",q.dataStatus+" · "+(trade?.ageSeconds??"--")+"s");
+ if(symbol===currentSymbol())S.quote=q;
+ return q;
+}
+async function refreshMarket(){
+ for(const s of ["SPY","QQQ","IWM","DIA"]){
+  try{await loadQuote(s);}catch(e){setText("m"+s,"--");setText("m"+s+"Age","UNAVAILABLE");}
+ }
+}
+function ema(values,period){
+ if(values.length<period)return [];
+ const k=2/(period+1),out=[];
+ let prev=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=0;i<period-1;i++)out.push(null);
+ out.push(prev);
+ for(let i=period;i<values.length;i++){
+  prev=values[i]*k+prev*(1-k);out.push(prev);
+ }
+ return out;
+}
+function rsiWilder(values,period=14){
+ if(values.length<=period)return [];
+ const out=Array(values.length).fill(null);
+ let gain=0,loss=0;
+ for(let i=1;i<=period;i++){
+  const d=values[i]-values[i-1];
+  gain+=Math.max(d,0);loss+=Math.max(-d,0);
+ }
+ let ag=gain/period,al=loss/period;
+ out[period]=al===0?100:100-(100/(1+ag/al));
+ for(let i=period+1;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  ag=(ag*(period-1)+Math.max(d,0))/period;
+  al=(al*(period-1)+Math.max(-d,0))/period;
+  out[i]=al===0?100:100-(100/(1+ag/al));
+ }
+ return out;
+}
+function atrWilder(bars,period=14){
+ if(bars.length<=period)return [];
+ const tr=bars.map((b,i)=>{
+  if(i===0)return b.high-b.low;
+  const p=bars[i-1].close;
+  return Math.max(b.high-b.low,Math.abs(b.high-p),Math.abs(b.low-p));
+ });
+ const out=Array(bars.length).fill(null);
+ let v=tr.slice(1,period+1).reduce((a,b)=>a+b,0)/period;
+ out[period]=v;
+ for(let i=period+1;i<bars.length;i++){v=(v*(period-1)+tr[i])/period;out[i]=v;}
+ return out;
+}
+function adxWilder(bars,period=14){
+ if(bars.length<period*2+2)return [];
+ const tr=[],pdm=[],mdm=[];
+ for(let i=1;i<bars.length;i++){
+  const up=bars[i].high-bars[i-1].high;
+  const down=bars[i-1].low-bars[i].low;
+  pdm.push(up>down&&up>0?up:0);
+  mdm.push(down>up&&down>0?down:0);
+  tr.push(Math.max(
+   bars[i].high-bars[i].low,
+   Math.abs(bars[i].high-bars[i-1].close),
+   Math.abs(bars[i].low-bars[i-1].close)
+  ));
+ }
+ const dx=[];
+ let trN=tr.slice(0,period).reduce((a,b)=>a+b,0);
+ let pN=pdm.slice(0,period).reduce((a,b)=>a+b,0);
+ let mN=mdm.slice(0,period).reduce((a,b)=>a+b,0);
+ for(let i=period;i<tr.length;i++){
+  if(i>period){trN=trN-trN/period+tr[i];pN=pN-pN/period+pdm[i];mN=mN-mN/period+mdm[i];}
+  const pdi=trN?pN/trN*100:0,mdi=trN?mN/trN*100:0;
+  dx.push(pdi+mdi?Math.abs(pdi-mdi)/(pdi+mdi)*100:0);
+ }
+ const out=Array(bars.length).fill(null);
+ if(dx.length<period)return out;
+ let a=dx.slice(0,period).reduce((x,y)=>x+y,0)/period;
+ out[period*2]=a;
+ for(let i=period;i<dx.length;i++){a=(a*(period-1)+dx[i])/period;out[i+period+1]=a;}
+ return out;
+}
+function sessionVWAP(bars){
+ const out=Array(bars.length).fill(null);
+ let day="",pv=0,vol=0;
+ for(let i=0;i<bars.length;i++){
+  const b=bars[i],d=new Date(b.time*1000);
+  const ny=new Date(d.toLocaleString("en-US",{timeZone:"America/New_York"}));
+  const key=ny.getFullYear()+"-"+ny.getMonth()+"-"+ny.getDate();
+  const mins=ny.getHours()*60+ny.getMinutes();
+  if(key!==day){day=key;pv=0;vol=0;}
+  if(mins<570||mins>=960)continue;
+  const typical=(b.high+b.low+b.close)/3;
+  pv+=typical*b.volume;vol+=b.volume;
+  if(vol>0)out[i]=pv/vol;
+ }
+ return out;
+}
+function realizedVolatility(bars){
+ if(bars.length<21)return null;
+ const returns=[];
+ for(let i=1;i<bars.length;i++)returns.push(Math.log(bars[i].close/bars[i-1].close));
+ const sample=returns.slice(-20);
+ const mean=sample.reduce((a,b)=>a+b,0)/sample.length;
+ const variance=sample.reduce((a,b)=>a+(b-mean)**2,0)/(sample.length-1);
+ return Math.sqrt(variance)*Math.sqrt(252)*100;
+}
+function analyzeBars(bars){
+ const close=bars.map(b=>b.close);
+ const e9=ema(close,9),e21=ema(close,21),e50=ema(close,50);
+ const rsi=rsiWilder(close),atr=atrWilder(bars),adx=adxWilder(bars);
+ const vwap=sessionVWAP(bars);
+ const i=bars.length-1;
+ const avgVol=bars.slice(-21,-1).reduce((a,b)=>a+b.volume,0)/20;
+ const last=bars[i];
+ const ratio=avgVol>0?last.volume/avgVol:null;
+ const score=(last.close>e9[i]?1:-1)+(e9[i]>e21[i]?1:-1)+(e21[i]>e50[i]?1:-1)+(rsi[i]>50?1:-1);
+ const trend=score>=2?"BULLISH":score<=-2?"BEARISH":"NEUTRAL";
+ return {close,e9,e21,e50,rsi,atr,adx,vwap,ratio,score,trend,rv:realizedVolatility(bars),last};
+}
+async function loadAnalysis(){
+ if(!S.connected){alert("กรุณา Connect ก่อน");return;}
+ const id=++S.request;setText("requestState","LOADING");
+ try{
+  const s=currentSymbol(),tf=$("timeframe").value,limit=$("barLimit").value;
+  const data=await api(`/api/bars/${s}?timeframe=${tf}&limit=${limit}`);
+  if(id!==S.request)return;
+  if(!data.validation?.valid||!data.latestBarFresh)throw new Error("แท่งข้อมูลไม่ผ่าน Validation หรือไม่สดตาม Timeframe");
+  const bars=data.bars.map(b=>({
+   time:Math.floor(Date.parse(b.t)/1000),
+   open:num(b.o),high:num(b.h),low:num(b.l),close:num(b.c),volume:num(b.v)
+  }));
+  if(bars.some(b=>Object.values(b).some(v=>v===null)))throw new Error("พบ OHLCV ไม่สมบูรณ์");
+  S.bars=bars;S.analysis=analyzeBars(bars);
+  renderChart();renderAnalysis();
+  setText("chartStatus","DATA VALID · "+tf);
+  setText("barValidation","VALID · "+bars.length);
+  setText("chartMessage",`${s} · ${tf} · ${bars.length} bars · Latest age ${data.latestBarAgeSeconds}s`);
+  setText("updated","UPDATED "+now());
+  setText("requestState","IDLE");
+  await loadQuote(s);
+ }catch(e){
+  S.lastError=e.message;setText("lastError",e.message);
+  setText("chartStatus","WAIT / ERROR");setText("tradeSignal","WAIT");
+  setText("tradeReason",e.message);setText("requestState","ERROR");
+ }
+}
+function renderChart(){
+ const a=S.analysis,b=S.bars;
+ S.candle.setData(b.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));
+ S.volume.setData(b.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?"#1b9f7a88":"#c94b6588"})));
+ S.series.ema9.setData(b.map((x,i)=>a.e9[i]===null?null:{time:x.time,value:a.e9[i]}).filter(Boolean));
+ S.series.ema21.setData(b.map((x,i)=>a.e21[i]===null?null:{time:x.time,value:a.e21[i]}).filter(Boolean));
+ S.series.ema50.setData(b.map((x,i)=>a.e50[i]===null?null:{time:x.time,value:a.e50[i]}).filter(Boolean));
  S.chart.timeScale().fitContent();
 }
-
-async function loadAnalysis(){
- const bars=await fetchBars(tf(),Number($("barLimit").value));
- if(!validateBars(bars))
-  throw Error("ข้อมูลแท่งเทียนไม่ครบหรือผิดรูปแบบ");
-
- S.bars=bars;
-
- const c=bars.map(b=>b.c);
- const last=bars.at(-1);
- const e9=ema(c,9);
- const e21=ema(c,21);
- const e50=ema(c,50);
- const v=calcVWAP(bars);
- const rr=rsi(c);
- const aa=atr(bars);
- const vr=volumeRatio(bars);
- const dx=adx(bars);
- const tr=trendFor(bars);
- const a=age(last.t);
-
- show("ema9",fmt(e9));
- show("ema21",fmt(e21));
- show("ema50",fmt(e50));
- show("vwap",fmt(v));
- show("rsi",fmt(rr,1));
- show("atr",fmt(aa,3));
- show("volumeRatio",vr===null?"--":fmt(vr,2)+"x");
- show("adx",fmt(dx,1));
-
- setStatus("healthBars",a>=0&&a<=900,
-  a>=0&&a<=900?"FRESH":"STALE");
-
- show("volATR",fmt(aa,3));
- show("volATRpct",aa&&last.c>0?fmt(aa/last.c*100,2)+"%":"--");
-
- if(aa!==null&&last.c>0){
-  const pct=aa/last.c*100;
-  show("volRegime",pct<0.3?"LOW":pct<0.8?"NORMAL":pct<1.5?"HIGH":"EXTREME");
-  show("volReason","ATR/ราคา = "+fmt(pct,2)+"% เป็นการเปรียบเทียบความผันผวนกับราคาปัจจุบัน ไม่ใช่การคาดการณ์");
+function toggleEMA(key){
+ S.showEMA[key]=!S.showEMA[key];
+ S.series[key].applyOptions({visible:S.showEMA[key]});
+}
+function renderAnalysis(){
+ const a=S.analysis,i=S.bars.length-1,p=a.last.close;
+ setText("ema9v",fmt(a.e9[i]));setText("ema21v",fmt(a.e21[i]));
+ setText("ema50v",fmt(a.e50[i]));setText("rsiV",fmt(a.rsi[i],1));
+ setText("atrV",fmt(a.atr[i]));setText("adxV",fmt(a.adx[i]));
+ setText("vwapV",fmt(a.vwap[i]));setText("volRatio",fmt(a.ratio,2)+"x");
+ setText("trendV",a.trend);
+ setText("supportV",fmt(Math.min(...S.bars.slice(-20).map(b=>b.low))));
+ setText("rvValue",fmt(a.rv,2)+"%");
+ setText("atrPercent",fmt(a.atr[i]/p*100,2)+"%");
+ setText("ivrvValue","--");
+ renderTradeSetup();
+}
+function renderTradeSetup(){
+ const a=S.analysis,i=S.bars.length-1,p=a.last.close,atr=a.atr[i];
+ if(!S.quote?.tradableData||!Number.isFinite(atr)||!Number.isFinite(a.adx[i])){
+  setText("tradeSignal","WAIT");
+  setText("tradeReason","ข้อมูล Quote ไม่สดหรือ Indicator ไม่ครบ ระบบจึงไม่ออกสัญญาณเทรด");
+  return;
  }
-
- if(c.length>=22){
-  const returns=[];
-  for(let i=1;i<c.length;i++){
-   if(c[i-1]>0)returns.push(Math.log(c[i]/c[i-1]));
-  }
-  const sample=returns.slice(-20);
-  if(sample.length===20){
-   const mean=sample.reduce((a,b)=>a+b,0)/sample.length;
-   const variance=sample.reduce((a,b)=>a+(b-mean)**2,0)/(sample.length-1);
-   const rv=Math.sqrt(variance)*Math.sqrt(252)*100;
-   show("realizedVol",fmt(rv,2)+"%");
-  }else show("realizedVol","--");
+ const aligned=S.mtf.aligned===true;
+ let direction="WAIT";
+ if(a.trend==="BULLISH"&&a.rsi[i]>50&&a.adx[i]>=20&&aligned)direction="CALL";
+ if(a.trend==="BEARISH"&&a.rsi[i]<50&&a.adx[i]>=20&&aligned)direction="PUT";
+ setText("tradeSignal",direction);
+ if(direction==="WAIT"){
+  setText("tradeReason","แนวโน้ม MTF หรือ Indicator ยังไม่ยืนยันครบ");
+  return;
  }
-
- const high=bars.slice(-30).map(b=>b.h);
- const low=bars.slice(-30).map(b=>b.l);
- const levels=[
-  Math.min(...low),
-  Math.min(...low.slice(0,15)),
-  Math.max(...high),
-  Math.max(...high.slice(0,15))
- ];
- show("support1",fmt(levels[0]));
- show("support2",fmt(levels[1]));
- show("resistance1",fmt(levels[2]));
- show("resistance2",fmt(levels[3]));
-
- drawChart(bars);
-
- return {bars,last,e9,e21,e50,v,rr,aa,vr,dx,tr,age:a};
+ const sign=direction==="CALL"?1:-1;
+ const stop=p-sign*atr*1.5,tp1=p+sign*atr*2,tp2=p+sign*atr*3;
+ setText("tradeEntry",fmt(p));setText("tradeStop",fmt(stop));
+ setText("tradeTP1",fmt(tp1));setText("tradeTP2",fmt(tp2));
+ setText("tradeRR","1 : 1.33 / 2.00");
+ setText("tradeReason",`${direction} bias · EMA / RSI / ADX / MTF aligned · ATR=${fmt(atr)}. ต้องตรวจ Quote และ Spread ของ Options ก่อนตัดสินใจ`);
 }
-
-/* ==========================================
-   MULTI TIMEFRAME
-========================================== */
-
-async function analyzeTimeframe(frame){
- try{
-  const b=await fetchBars(frame,150);
-  if(!validateBars(b))return {tf:frame,ok:false,trend:"NO DATA"};
-
-  const c=b.map(x=>x.c);
-  const a=age(b.at(-1).t);
-  const tr=trendFor(b);
-
-  const maxAge=frame==="1Day"?172800:
-   frame==="4Hour"?86400:3600;
-
-  return {
-   tf:frame,
-   ok:a>=0&&a<=maxAge,
-   close:c.at(-1),
-   e9:ema(c,9),
-   e21:ema(c,21),
-   trend:tr,
-   age:a
-  };
- }catch(e){
-  return {tf:frame,ok:false,trend:"ERROR"};
- }
-}
-
-function renderMTF(target,rows){
- $(target).innerHTML=rows.map(x=>`
- <tr>
- <td>${x.tf}</td>
- <td>${fmt(x.close)}</td>
- <td>${fmt(x.e9)}</td>
- <td>${fmt(x.e21)}</td>
- <td>${x.trend}</td>
- <td>${Number.isFinite(x.age)?fmt(x.age,0)+"s":"--"}</td>
- </tr>`).join("");
-}
-
-async function loadDayMTF(){
- const frames=["1Min","5Min","15Min","30Min"];
- const rows=await Promise.all(frames.map(analyzeTimeframe));
- S.dayMTF=rows;
-
- const ids=["day1","day5","day15","day30"];
- rows.forEach((x,i)=>show(ids[i],x.trend));
-
- const valid=rows.filter(x=>x.ok).length;
- setStatus("healthDay",valid===4,valid+"/4 VALID");
- return rows;
-}
-
-async function loadSwingMTF(){
- const frames=["1Hour","4Hour","1Day"];
- const rows=await Promise.all(frames.map(analyzeTimeframe));
- S.swingMTF=rows;
-
- show("swing1h",rows[0].trend);
- show("swing4h",rows[1].trend);
- show("swing1d",rows[2].trend);
-
- const valid=rows.filter(x=>x.ok).length;
- setStatus("healthSwing",valid===3,valid+"/3 VALID");
- return rows;
-}
-
 async function loadMTF(){
- const rows=await loadDayMTF();
- renderMTF("mtfTable",rows);
- await loadSwingMTF();
- return rows;
-}
-
-/* ==========================================
-   MARKET REGIME & SIGNAL
-========================================== */
-
-function signalWait(reason){
- show("signal","WAIT");
- setClass("signal","signal warn");
- show("signalReason",reason);
- ["entry","stop","tp1","tp2","rrRatio","invalidation"].forEach(x=>show(x,"--"));
-}
-
-function trendStrength(rows){
- const valid=rows.filter(x=>x.ok);
- if(!valid.length)return null;
- const up=valid.filter(x=>x.trend==="BULLISH").length;
- const down=valid.filter(x=>x.trend==="BEARISH").length;
- return Math.max(up,down)/valid.length*100;
-}
-
-function analyzeDay(ind,quoteOK){
- const rows=S.dayMTF;
- const all=rows.length===4&&rows.every(x=>x.ok);
- const fresh=ind&&ind.age>=0&&ind.age<=900;
-
- if(!all||!fresh||!quoteOK){
-  show("dayStrength","--");
-  show("dayQuality","WAIT");
-  show("dayRegime","UNKNOWN");
-  show("dayMomentum","--");
-  show("dayReason","ข้อมูล Day Trade ไม่ครบหรือไม่สด");
-  return null;
+ if(!S.connected)return alert("Connect ก่อน");
+ const frames=["5Min","15Min","1Hour","4Hour"];
+ const rows=[];
+ for(const tf of frames){
+  try{
+   const d=await api(`/api/bars/${currentSymbol()}?timeframe=${tf}&limit=200`);
+   if(!d.validation?.valid||!d.latestBarFresh)throw new Error("STALE");
+   const bars=d.bars.map(b=>({time:Math.floor(Date.parse(b.t)/1000),open:+b.o,high:+b.h,low:+b.l,close:+b.c,volume:+b.v}));
+   const a=analyzeBars(bars),i=bars.length-1;
+   rows.push({tf,price:a.last.close,ema:a.e9[i]>a.e21[i]?"UP":"DOWN",rsi:a.rsi[i],adx:a.adx[i],trend:a.trend});
+  }catch(e){rows.push({tf,error:e.message});}
  }
-
- const strength=trendStrength(rows);
- const up=rows.every(x=>x.trend==="BULLISH");
- const down=rows.every(x=>x.trend==="BEARISH");
-
- const dx=ind.dx;
- const sideways=ind.tr==="SIDEWAYS"||(dx!==null&&dx<18);
- const momentum=ind.rr===null?"UNKNOWN":
-  ind.rr>60?"POSITIVE":ind.rr<40?"NEGATIVE":"NEUTRAL";
-
- show("dayStrength",fmt(strength,0)+"%");
- show("dayMomentum",momentum);
- show("dayRegime",sideways?"SIDEWAYS":dx!==null&&dx>=25?"TRENDING":"MIXED");
-
- if(sideways){
-  show("dayQuality","LOW");
-  show("dayReason","ตลาด Sideway หรือ ADX ต่ำ — รอจังหวะ");
-  return null;
- }
-
- const bull=up&&ind.tr==="BULLISH"&&ind.rr>=45&&ind.rr<=68;
- const bear=down&&ind.tr==="BEARISH"&&ind.rr>=32&&ind.rr<=55;
-
- if(!bull&&!bear){
-  show("dayQuality","LOW");
-  show("dayReason","สัญญาณหลายกรอบเวลาไม่สอดคล้องกัน");
-  return null;
- }
-
- const dir=bull?1:-1;
- const p=ind.last.c;
- const a=ind.aa;
- if(!(a>0))return null;
-
- const stop=p-dir*a;
- const target1=p+dir*a*1.5;
- const target2=p+dir*a*2;
-
- const risk=Math.abs(p-stop);
- const reward=Math.abs(target1-p);
-
- show("dayQuality",strength>=100?"HIGH":"MODERATE");
- show("dayReason","แนวโน้มสอดคล้องกัน ต้องตรวจ Spread และ Options ก่อน");
- show("entry",fmt(p));
- show("stop",fmt(stop));
- show("tp1",fmt(target1));
- show("tp2",fmt(target2));
- show("rrRatio",fmt(reward/risk,2)+"R");
- show("invalidation",fmt(stop));
-
- return {direction:dir>0?"CALL BIAS":"PUT BIAS",dir,p,stop,target1,target2};
+ S.mtf.rows=rows;
+ const valid=rows.filter(x=>!x.error);
+ const bull=valid.filter(x=>x.trend==="BULLISH").length;
+ const bear=valid.filter(x=>x.trend==="BEARISH").length;
+ S.mtf.aligned=valid.length===4&&(bull===4||bear===4);
+ setText("mtfScore",`${bull} BULL / ${bear} BEAR`);
+ $("mtfTable").innerHTML=rows.map(x=>`<tr><td>${x.tf}</td><td>${fmt(x.price)}</td><td>${x.ema||"--"}</td><td>${fmt(x.rsi,1)}</td><td>${fmt(x.adx,1)}</td><td>${x.trend||x.error}</td></tr>`).join("");
+ if(S.analysis)renderTradeSetup();
 }
-
-function analyzeSwing(){
- const rows=S.swingMTF;
- if(rows.length!==3||!rows.every(x=>x.ok)){
-  show("swingDirection","WAIT");
-  show("swingReason","Swing MTF ไม่ครบหรือข้อมูลไม่สด");
-  return null;
- }
- const up=rows.every(x=>x.trend==="BULLISH");
- const down=rows.every(x=>x.trend==="BEARISH");
-
- if(!up&&!down){
-  show("swingDirection","WAIT");
-  show("swingReason","กรอบเวลา 1H, 4H, 1D ยังไม่สอดคล้องกัน");
-  return null;
- }
-
- const dir=up?1:-1;
- const p=rows[0].close;
- const a=rows[0].close-rows[0].e21;
- const distance=Math.abs(a);
- if(!Number.isFinite(distance)||distance<=0){
-  show("swingDirection","WAIT");
-  return null;
- }
-
- const stop=p-dir*distance*1.5;
- const tp1=p+dir*distance*2;
- const tp2=p+dir*distance*3;
-
- show("swingDirection",up?"BULLISH":"BEARISH");
- show("swingEntry",fmt(p));
- show("swingStop",fmt(stop));
- show("swingTP1",fmt(tp1));
- show("swingTP2",fmt(tp2));
- show("swingReason","Swing bias จาก 1H / 4H / 1D ไม่ใช่การรับรองผลลัพธ์");
-
- return {direction:up?"BULLISH":"BEARISH",p,stop,tp1,tp2};
-}
-
-function decide(ind,qok){
- if(mode()==="day"){
-  const d=analyzeDay(ind,qok);
-  if(!d){signalWait("Day Trade ไม่ผ่านตัวกรอง");return;}
-  show("signal",d.direction);
-  setClass("signal","signal "+(d.dir>0?"good":"bad"));
-  show("signalReason","Day Trade Bias ผ่านตัวกรองเบื้องต้น แต่ยังต้องตรวจ Options");
- }else{
-  const d=analyzeSwing();
-  if(!d){signalWait("Swing Trade ไม่ผ่านตัวกรอง");return;}
-  show("signal",d.direction);
-  setClass("signal","signal "+(d.direction==="BULLISH"?"good":"bad"));
-  show("signalReason","Swing Bias จาก 1H / 4H / 1D ต้องตรวจ Options และความเสี่ยง");
- }
-}
-
-/* ==========================================
-   MAIN REFRESH
-========================================== */
-
-async function refreshAll(){
- if(!S.connected)return;
- const id=++S.request;
-
- try{
-  const qok=await loadQuote();
-  const ind=await loadAnalysis();
-
-  await loadMTF();
-
-  if(id===S.request)decide(ind,qok);
-
- }catch(e){
-  signalWait("โหลดข้อมูลไม่ครบ: "+e.message);
-  show("healthWarning",e.message);
- }
-}
-
-async function loadBars(){
- return loadAnalysis();
-}
-
-function startAuto(){
- if(S.timer)clearInterval(S.timer);
- if(!S.auto)return;
- S.timer=setInterval(()=>refreshAll(),30000);
-}
-
-function toggleAuto(){
- S.auto=!S.auto;
- show("autoButton","AUTO: "+(S.auto?"ON":"OFF"));
- if(S.auto)startAuto();
- else if(S.timer)clearInterval(S.timer);
-}
-</script>
-<script>
-/* ==========================================
-   10. OPTIONS CHAIN SCANNER
-========================================== */
-
 async function loadOptions(){
- if(!S.connected){
-  show("optionsWarning","กรุณาเชื่อมต่อ Worker ก่อน");
-  return;
- }
-
+ if(!S.connected)return alert("Connect ก่อน");
+ const type=$("optionType").value,exp=$("expiration").value;
+ let path=`/api/options/${currentSymbol()}?type=${type}`;
+ if(exp)path+=`&expiration_date=${encodeURIComponent(exp)}`;
  try{
-  show("optionsWarning","กำลังโหลด Options Chain...");
-  const params=new URLSearchParams({
-   feed:"indicative",
-   limit:"100"
-  });
-
-  if($("optionType").value)
-   params.set("type",$("optionType").value);
-
-  if($("expiration").value)
-   params.set("expiration_date",$("expiration").value);
-
-  const d=await api(
-   "/api/options/"+symbol()+"?"+params.toString()
-  );
-
-  S.options=safeArray(d.contracts);
-
+  const d=await api(path);
+  S.options=d.contracts||[];
+  setText("optionCount",S.options.length);
+  setText("callCount",d.calls??0);setText("putCount",d.puts??0);
+  setText("optionValid",S.options.filter(x=>x.screeningValid).length);
+  setText("optionsWarning",d.warning+" "+d.openInterestWarning);
   renderOptions();
-
-  const calls=S.options.filter(x=>/C$/.test(x.symbol||"")).length;
-  const puts=S.options.filter(x=>/P$/.test(x.symbol||"")).length;
-
-  show("optionCount",S.options.length);
-  show("callCount",calls);
-  show("putCount",puts);
-
-  const valid=S.options.filter(x=>{
-   const q=x.latestQuote||{};
-   const bid=num(q.bid),ask=num(q.ask);
-   const a=age(q.timestamp);
-   return bid>0&&ask!==null&&ask>=bid&&a>=0&&a<=Number($("maxOptionAge").value);
-  }).length;
-
-  show("optionValid",valid);
-  show("healthOptions",S.options.length+" CONTRACTS · "+valid+" VALID QUOTES");
-  setClass("healthOptions",valid>0?"good":"warn");
-
-  show("optionsWarning",
-   "Options Indicative · ตรวจสอบ Quote Age และ Spread รายสัญญา · ไม่ใช่ OPRA");
-
- }catch(e){
-  show("optionsWarning","โหลด Options ไม่สำเร็จ: "+e.message);
-  show("healthOptions","ERROR");
- }
+ }catch(e){setText("optionsWarning",e.message);setText("lastError",e.message);}
 }
-
-function getOptionInfo(x){
- const q=x.latestQuote||{};
- const g=x.greeks||{};
-
- const bid=num(q.bid);
- const ask=num(q.ask);
- const timestamp=q.timestamp;
- const a=age(timestamp);
-
- const mid=bid!==null&&ask!==null?(bid+ask)/2:null;
- const spread=bid>0&&ask!==null&&ask>=bid&&mid>0?
-  (ask-bid)/mid*100:null;
-
- const maxAge=Number($("maxOptionAge").value);
- const maxSpread=Number($("maxSpread").value);
-
- const valid=
-  bid!==null&&bid>0&&
-  ask!==null&&ask>=bid&&
-  a>=0&&a<=maxAge&&
-  spread!==null&&spread<=maxSpread;
-
- return {
-  bid,ask,mid,spread,age:a,valid,
-  delta:num(g.delta),
-  gamma:num(g.gamma),
-  theta:num(g.theta),
-  vega:num(g.vega),
-  iv:num(x.impliedVolatility),
-  oi:num(x.openInterest),
-  volume:num(x.volume)
- };
-}
-
 function renderOptions(){
- const rows=S.options.map((x,i)=>({
-  x,i,info:getOptionInfo(x)
- }));
-
- rows.sort((a,b)=>
-  Number(b.info.valid)-Number(a.info.valid)
- );
-
- $("optionsTable").innerHTML=rows.map(r=>`
- <tr>
- <td>
- <button class="secondary" onclick="selectOption(${r.i})">
- ${escapeHTML(r.x.symbol||"UNKNOWN")}
- </button>
- </td>
- <td>${fmt(r.info.bid)}</td>
- <td>${fmt(r.info.ask)}</td>
- <td>${fmt(r.info.spread)}%</td>
- <td>${fmt(r.info.delta,3)}</td>
- <td>${fmt(r.info.iv,4)}</td>
- <td>${Number.isFinite(r.info.age)?fmt(r.info.age,0)+"s":"--"}</td>
- <td class="${r.info.valid?"good":"bad"}">
- ${r.info.valid?"VALID QUOTE":"NOT READY"}
- </td>
- </tr>
- `).join("")||'<tr><td colspan="8">ไม่มีสัญญา</td></tr>';
-}
-
-function escapeHTML(v){
- return String(v).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function rankOptions(){
- if(!S.options.length){
-  show("optionsWarning","กรุณาโหลด Options Chain ก่อน");
-  return;
- }
- renderOptions();
- show("optionsWarning","เรียงสัญญาที่ผ่านเงื่อนไข Quote ก่อน สัญญาที่ไม่ผ่านจะแสดงเป็น NOT READY");
-}
-
-function selectOption(i){
- const x=S.options[i];
- if(!x)return;
-
- S.selected=x;
- const q=x.latestQuote||{};
- const info=getOptionInfo(x);
-
- show("selectedContract",x.symbol||"UNKNOWN");
- show("optBid",fmt(info.bid));
- show("optAsk",fmt(info.ask));
- show("optMid",fmt(info.mid));
- show("optSpread",fmt(info.spread)+"%");
- show("optDelta",fmt(info.delta,3));
- show("optGamma",fmt(info.gamma,4));
- show("optTheta",fmt(info.theta,4));
- show("optVega",fmt(info.vega,4));
- show("optIV",fmt(info.iv,4));
- show("optAge",Number.isFinite(info.age)?fmt(info.age,1)+"s":"--");
- show("optOI",fmt(info.oi,0));
- show("optVolume",fmt(info.volume,0));
-
- show("optStatus",info.valid?"QUOTE VALID":"NOT READY");
- setClass("optStatus",info.valid?"good":"bad");
-
- show("optReason",info.valid?
-  "ผ่านการตรวจสอบ Quote เบื้องต้น แต่ต้องตรวจสอบราคาซื้อจริงใน Broker":
-  "ราคา Bid/Ask, Spread หรืออายุข้อมูลไม่ผ่านเงื่อนไข");
-
- if(info.valid){
-  $("riskEntry").value=info.ask;
-  $("plEntry").value=info.ask;
- }
-}
-
-/* ==========================================
-   11. OPTIONS P/L
-========================================== */
-
-function calculatePL(){
- const entry=num($("plEntry").value);
- const exit=num($("plExit").value);
- const qty=num($("plContracts").value);
- const fees=num($("plFees").value)||0;
-
- if(entry===null||exit===null||qty===null||
-  entry<0||exit<0||qty<1){
-  show("plNet","--");
-  show("plReturn","--");
-  return;
- }
-
- const cost=entry*100*qty;
- const value=exit*100*qty;
- const net=value-cost-fees;
- const ret=cost>0?net/cost*100:null;
-
- show("plCost","$"+fmt(cost));
- show("plValue","$"+fmt(value));
- show("plNet","$"+fmt(net));
- show("plReturn",ret===null?"--":fmt(ret,2)+"%");
- setClass("plNet",net>=0?"good":"bad");
-}
-
-/* ==========================================
-   12. RISK MANAGER
-========================================== */
-
-function calculateRisk(){
- const capital=num($("capital").value);
- const pct=num($("riskPct").value);
- const buyPct=num($("buyPct").value);
- const entry=num($("riskEntry").value);
- const stop=num($("riskStop").value);
- const fees=Math.max(0,num($("fees").value)||0);
-
- if(!(capital>0&&pct>0&&pct<=2&&buyPct>0&&buyPct<=100)){
-  show("riskDecision","INVALID INPUT");
-  show("riskResult","กรอกทุนและเปอร์เซ็นต์ความเสี่ยงให้ถูกต้อง");
-  return;
- }
-
- const maxRisk=capital*pct/100;
- const buyingPower=capital*buyPct/100;
-
- show("maxRisk","$"+fmt(maxRisk));
- show("buyLimit","$"+fmt(buyingPower));
-
- if(entry===null||stop===null||entry<=stop||stop<0){
-  show("riskPer","--");
-  show("positionSize","0");
-  show("riskDecision","WAIT");
-  show("riskResult","Entry ต้องมากกว่า Stop และต้องกรอกทั้งสองค่า");
-  return;
- }
-
- const riskPerContract=(entry-stop)*100+fees;
- const costPerContract=entry*100+fees;
-
- if(riskPerContract<=0||costPerContract<=0){
-  show("riskDecision","WAIT");
-  return;
- }
-
- const byRisk=Math.floor(maxRisk/riskPerContract);
- const byCash=Math.floor(buyingPower/costPerContract);
- const contracts=Math.max(0,Math.min(byRisk,byCash));
-
- show("riskPer","$"+fmt(riskPerContract));
- show("positionSize",contracts+" CONTRACT(S)");
-
- if(contracts<1){
-  show("riskDecision","WAIT — NO TRADE");
-  setClass("riskDecision","bad");
-  show("riskResult",
-   "แม้แต่ 1 สัญญาก็เกินวงเงินหรือความเสี่ยงที่ตั้งไว้");
- }else{
-  show("riskDecision","WITHIN ESTIMATED LIMIT");
-  setClass("riskDecision","good");
-  show("riskResult",
-   "ประมาณการความเสี่ยง $"+fmt(contracts*riskPerContract)+
-   " · เงินซื้อรวมค่าธรรมเนียมประมาณ $"+
-   fmt(contracts*costPerContract));
- }
-}
-
-/* ==========================================
-   13. EXPECTED MOVE
-========================================== */
-
-function calculateExpectedMove(){
- const price=num($("expectedPrice").value);
- const iv=num($("expectedIV").value);
- const days=num($("expectedDays").value);
-
- if(!(price>0&&iv>0&&days>0)){
-  show("expectedMove","--");
-  show("expectedUpper","--");
-  show("expectedLower","--");
-  show("expectedStatus","WAIT");
-  return;
- }
-
- const move=price*(iv/100)*Math.sqrt(days/365);
- show("expectedMove","$"+fmt(move));
- show("expectedUpper","$"+fmt(price+move));
- show("expectedLower","$"+fmt(price-move));
- show("expectedStatus","CALCULATED");
-}
-
-/* ==========================================
-   14. IV CRUSH SIMULATOR
-========================================== */
-
-function calculateCrush(){
- const before=num($("crushIV").value);
- const after=num($("afterIV").value);
- const vega=num($("crushVega").value);
- const qty=num($("crushContracts").value);
-
- if(before===null||after===null||vega===null||
-  before<0||after<0||qty<1){
-  show("ivChange","--");
-  show("vegaPL","--");
-  return;
- }
-
- const change=after-before;
- const estimated=vega*change/100*100*qty;
-
- show("ivChange",fmt(change,2)+" percentage points");
- show("vegaPL","$"+fmt(estimated));
- setClass("vegaPL",estimated>=0?"good":"bad");
-}
-
-/* ==========================================
-   15. TRADE JOURNAL
-========================================== */
-
-const JOURNAL_KEY="options_desk_v58_journal";
-
-function loadJournal(){
- try{
-  const data=JSON.parse(localStorage.getItem(JOURNAL_KEY)||"[]");
-  S.journal=Array.isArray(data)?data:[];
- }catch(e){
-  S.journal=[];
- }
- renderJournal();
-}
-
-function saveJournal(){
- localStorage.setItem(JOURNAL_KEY,JSON.stringify(S.journal));
-}
-
-function addJournal(){
- const name=$("journalSymbol").value.trim();
- const direction=$("journalDirection").value;
- const entry=num($("journalEntry").value);
- const exit=num($("journalExit").value);
- const qty=num($("journalContracts").value);
- const notes=$("journalNotes").value.trim();
-
- if(!name||entry===null||exit===null||qty===null||
-  entry<0||exit<0||qty<1){
-  alert("กรอกข้อมูล Trade Journal ให้ครบ");
-  return;
- }
-
- const pnl=(exit-entry)*100*qty;
-
- S.journal.push({
-  id:Date.now(),
-  date:new Date().toISOString(),
-  name,direction,entry,exit,qty,pnl,notes
+ const maxSpread=Number($("maxSpread").value),maxAge=Number($("maxOptionAge").value);
+ const list=S.options.filter(c=>c.screeningValid&&
+  c.quote?.spreadPct!==null&&c.quote.spreadPct<=maxSpread&&
+  c.quote?.ageSeconds!==null&&c.quote.ageSeconds<=maxAge);
+ $("optionsTable").innerHTML=(list.length?list:S.options).slice(0,300).map(c=>{
+  const q=c.quote||{};
+  const type=String(c.type||"").toUpperCase();
+  return `<tr data-symbol="${esc(c.symbol)}">
+   <td>${esc(c.symbol)}</td><td>${type}</td><td>${fmt(c.strike_price)}</td>
+   <td>${esc(c.expiration_date)}</td><td>${fmt(q.bid,2)}</td><td>${fmt(q.ask,2)}</td>
+   <td>${fmt(q.spreadPct,2)}</td><td>${fmt(q.delta,3)}</td>
+   <td>${fmt(q.gamma,4)}</td><td>${fmt(q.theta,3)}</td>
+   <td>${fmt(q.vega,3)}</td><td>${q.iv===null?"--":fmt(q.iv*100,2)+"%"}</td>
+   <td>${q.ageSeconds??"--"}</td>
+   <td>${c.screeningValid?"VALID":"WAIT"}</td>
+  </tr>`;
+ }).join("")||"<tr><td colspan='14'>ไม่มี Contract ที่ผ่านเงื่อนไข</td></tr>";
+ $("optionsTable").querySelectorAll("tr[data-symbol]").forEach(tr=>{
+  tr.addEventListener("click",()=>selectOption(tr.dataset.symbol));
  });
-
- saveJournal();
- renderJournal();
-
- $("journalSymbol").value="";
- $("journalEntry").value="";
- $("journalExit").value="";
- $("journalNotes").value="";
 }
-
-function renderJournal(){
- const rows=S.journal;
- const total=rows.length;
-
- const wins=rows.filter(x=>x.pnl>0);
- const losses=rows.filter(x=>x.pnl<0);
-
- const grossWin=wins.reduce((a,x)=>a+x.pnl,0);
- const grossLoss=Math.abs(losses.reduce((a,x)=>a+x.pnl,0));
- const totalPL=rows.reduce((a,x)=>a+x.pnl,0);
-
- const winRate=total?wins.length/total*100:null;
- const pf=grossLoss>0?grossWin/grossLoss:
-  grossWin>0?Infinity:null;
-
- show("journalCount",total);
- show("journalWinRate",winRate===null?"--":fmt(winRate,1)+"%");
- show("journalPnL","$"+fmt(totalPL));
- show("journalPF",pf===Infinity?"∞":fmt(pf,2));
-
- setClass("journalPnL",totalPL>=0?"good":"bad");
-
- $("journalTable").innerHTML=rows.slice().reverse().map(x=>`
- <tr>
- <td>${new Date(x.date).toLocaleDateString()}</td>
- <td>${escapeHTML(x.name)}</td>
- <td>${escapeHTML(x.direction)}</td>
- <td>${fmt(x.entry)}</td>
- <td>${fmt(x.exit)}</td>
- <td>${x.qty}</td>
- <td class="${x.pnl>=0?"good":"bad"}">${fmt(x.pnl)}</td>
- <td><button class="danger" onclick="deleteJournal(${x.id})">DELETE</button></td>
- </tr>
- `).join("")||'<tr><td colspan="8">ยังไม่มีรายการ</td></tr>';
+function rankOptions(){renderOptions();}
+function selectOption(symbol){
+ const c=S.options.find(x=>x.symbol===symbol);if(!c)return;
+ S.selectedOption=c;const q=c.quote||{};
+ setText("gDelta",fmt(q.delta,3));setText("gGamma",fmt(q.gamma,4));
+ setText("gTheta",fmt(q.theta,3));setText("gVega",fmt(q.vega,3));
+ setText("gRho",fmt(q.rho,3));
+ setText("gIV",q.iv===null?"--":fmt(q.iv*100,2)+"%");
+ $("greeksNote").textContent=c.symbol+" · "+(c.screeningValid?"ผ่าน Screening":"ไม่ผ่าน Screening")+". ไม่ใช่ราคา Execute";
 }
-
-function deleteJournal(id){
- S.journal=S.journal.filter(x=>x.id!==id);
- saveJournal();
- renderJournal();
-}
-
-function clearJournal(){
- if(!confirm("ยืนยันลบ Trade Journal ทั้งหมด?"))return;
- S.journal=[];
- saveJournal();
- renderJournal();
-}
-
-/* ==========================================
-   16. HISTORICAL BACKTEST
-========================================== */
-
-function runBacktest(){
- const bars=S.bars;
- if(!validateBars(bars)){
-  show("btWarning","ไม่มีแท่งเทียนเพียงพอสำหรับ Backtest");
+function calculateRisk(){
+ const capital=num($("capital").value),pct=num($("riskPercent").value);
+ const entry=num($("riskEntry").value),stop=num($("riskStop").value);
+ if(![capital,pct,entry,stop].every(Number.isFinite)||capital<=0||pct<=0||pct>100||entry<=stop||stop<0){
+  $("riskResult").textContent="ตรวจสอบ Capital, Risk, Entry และ Stop";
   return;
  }
-
- const c=bars.map(x=>x.c);
- const e9=emaSeries(c,9);
- const e21=emaSeries(c,21);
- const rs=rsiSeries(c,14);
- const rr=Number($("backtestRR").value);
- const profile=$("backtestProfile").value;
-
- let trades=0,wins=0,netR=0;
- let equity=0,peak=0,maxDD=0;
-
- for(let i=55;i<bars.length-2;i++){
-  const prev=e9[i-1]-e21[i-1];
-  const now=e9[i]-e21[i];
-
-  let dir=0;
-
-  if(prev<=0&&now>0)dir=1;
-  if(prev>=0&&now<0)dir=-1;
-
-  if(profile==="trend"){
-   if(dir===1&&rs[i]<50)dir=0;
-   if(dir===-1&&rs[i]>50)dir=0;
+ const risk=capital*pct/100,per=(entry-stop)*100;
+ const contracts=Math.floor(risk/per);
+ $("riskResult").innerHTML=`Risk Budget: <b>$${fmt(risk)}</b><br>Risk / Contract: <b>$${fmt(per)}</b><br>Maximum Contracts: <b>${contracts}</b><br>Estimated Risk: <b>$${fmt(contracts*per)}</b><br><span class="note">เป็นการจำลองจาก Premium Stop ไม่ใช่ Stop Order และไม่รับประกันความเสียหายสูงสุด</span>`;
+}
+function runBacktest(){
+ const b=S.bars;if(b.length<70)return alert("ต้องมีแท่งข้อมูลอย่างน้อย 70 แท่ง");
+ const close=b.map(x=>x.close),e9=ema(close,9),e21=ema(close,21),rsi=rsiWilder(close);
+ let position=null,trades=[],equity=0,peak=0,maxDD=0;
+ for(let i=25;i<b.length-1;i++){
+  if(position){
+   const x=b[i];let exit=null,reason="";
+   if(position.side===1&&x.low<=position.stop){exit=position.stop;reason="STOP";}
+   else if(position.side===-1&&x.high>=position.stop){exit=position.stop;reason="STOP";}
+   else if(position.side===1&&x.high>=position.target){exit=position.target;reason="TARGET";}
+   else if(position.side===-1&&x.low<=position.target){exit=position.target;reason="TARGET";}
+   else if(i-position.index>=20){exit=x.close;reason="TIME";}
+   if(exit!==null){
+    const R=(exit-position.entry)*position.side/position.risk;
+    trades.push(R);equity+=R;peak=Math.max(peak,equity);maxDD=Math.max(maxDD,peak-equity);position=null;
+   }
   }
-
-  if(!dir)continue;
-
-  const entry=bars[i+1].o;
-  if(!(entry>0))continue;
-
-  const risk=Math.abs(entry*0.005);
-  const stop=entry-dir*risk;
-  const target=entry+dir*risk*rr;
-
-  let result=0;
-
-  for(let j=i+1;j<Math.min(i+21,bars.length);j++){
-   const b=bars[j];
-
-   const hitStop=dir===1?b.l<=stop:b.h>=stop;
-   const hitTarget=dir===1?b.h>=target:b.l<=target;
-
-   // Conservative: if both hit in one candle, count stop first.
-   if(hitStop){result=-1;break;}
-   if(hitTarget){result=rr;break;}
+  if(!position){
+   const crossUp=e9[i]>e21[i]&&e9[i-1]<=e21[i-1]&&rsi[i]>=50;
+   const crossDn=e9[i]<e21[i]&&e9[i-1]>=e21[i-1]&&rsi[i]<=50;
+   if(crossUp||crossDn){
+    const side=crossUp?1:-1,entry=b[i+1].open,atr=atrWilder(b.slice(0,i+1))[i];
+    if(!Number.isFinite(atr)||atr<=0)continue;
+    const risk=atr*1.5;
+    position={side,entry,index:i+1,risk,stop:entry-side*risk,target:entry+side*risk*2};
+   }
   }
-
-  trades++;
-  if(result>0)wins++;
-  netR+=result;
-  equity+=result;
-  peak=Math.max(peak,equity);
-  maxDD=Math.max(maxDD,peak-equity);
  }
-
- show("btTrades",trades);
- show("btWin",trades?fmt(wins/trades*100,1)+"%":"--");
- show("btNetR",trades?fmt(netR,2)+"R":"--");
- show("btDD",trades?fmt(maxDD,2)+"R":"--");
-
- show("btWarning",
-  "ทดสอบจาก "+bars.length+
-  " แท่ง · ใช้ OHLC · สมมติ Stop ก่อน Target เมื่อแตะในแท่งเดียว · ไม่รวม Options Premium, Spread, IV, Slippage และค่าธรรมเนียม");
+ const wins=trades.filter(x=>x>0).length;
+ setText("btTrades",trades.length);
+ setText("btWin",trades.length?fmt(wins/trades.length*100,1)+"%":"--");
+ setText("btNet",fmt(trades.reduce((a,b)=>a+b,0),2)+"R");
+ setText("btDD",fmt(maxDD,2)+"R");
 }
-
-/* ==========================================
-   17. MODE SWITCHING
-========================================== */
-
-function updateMode(){
- if(mode()==="day"){
-  $("modeDescription").textContent=
-   "DAY TRADE · 1M / 5M / 15M / 30M";
-  if(tf()==="1Hour"||tf()==="4Hour"||tf()==="1Day")
-   $("timeframe").value="5Min";
- }else{
-  $("modeDescription").textContent=
-   "SWING TRADE · 1H / 4H / 1D";
-  if(["1Min","5Min","15Min","30Min"].includes(tf()))
-   $("timeframe").value="1Hour";
- }
+async function refreshAll(){
+ if(!S.connected||S.refreshing)return;
+ S.refreshing=true;setText("requestState","REFRESHING");
+ try{
+  await refreshMarket();
+  await loadAnalysis();
+  await loadMTF();
+  setText("updated","UPDATED "+now());
+ }catch(e){setText("lastError",e.message);}
+ finally{S.refreshing=false;setText("requestState","IDLE");}
 }
-
-$("mode").addEventListener("change",async()=>{
- updateMode();
- if(S.connected)await refreshAll();
-});
-
-$("timeframe").addEventListener("change",async()=>{
- if(S.connected)await refreshAll();
-});
-
-$("symbol").addEventListener("change",async()=>{
- S.selected=null;
- S.options=[];
- if(S.connected)await refreshAll();
-});
-
-$("barLimit").addEventListener("change",async()=>{
- if(S.connected)await refreshAll();
-});
-
-/* ==========================================
-   18. STARTUP
-========================================== */
-
-function initializeV58(){
- loadJournal();
- updateMode();
-
- show("connection","NOT CONNECTED");
- show("healthStatus","WAITING");
- show("healthWarning",
-  "เชื่อมต่อ Worker ก่อนเริ่มโหลดข้อมูล");
-
- calculateRisk();
-
- if(window.ResizeObserver){
-  // Chart will initialize after successful connection.
- }
-
- // Deliberately no automatic order execution.
+function startAuto(){
+ if(!S.connected)return alert("Connect ก่อน");
+ stopAuto();
+ const ms=Number($("autoInterval").value)*1000;
+ setText("autoStatus","RUNNING");
+ S.autoTimer=setInterval(async()=>{
+  if(S.refreshing)return;
+  await refreshAll();
+  const sig=$("tradeSignal").textContent;
+  setText("autoLast",now());
+  setText("autoSignal",`Signal: ${sig} · ${now()} · ตรวจข้อมูลล่าสุดแล้ว`);
+ },ms);
+ refreshAll();
 }
-
-initializeV58();
+function stopAuto(){
+ if(S.autoTimer)clearInterval(S.autoTimer);
+ S.autoTimer=null;setText("autoStatus","STOPPED");
+}
+async function enableNotify(){
+ if(!("Notification" in window))return alert("Browser ไม่รองรับ Notification");
+ const p=await Notification.requestPermission();
+ alert("Notification permission: "+p);
+}
+function loadJournal(){
+ try{S.journal=JSON.parse(localStorage.getItem("options_v58_journal")||"[]");}catch{S.journal=[];}
+ renderJournal();
+}
+function addJournal(){
+ const symbol=$("jSymbol").value.trim().toUpperCase();
+ const side=$("jSide").value,entry=num($("jEntry").value),exit=num($("jExit").value);
+ if(!symbol||entry===null||exit===null||entry<=0||exit<0)return alert("กรอก Symbol, Entry และ Exit ให้ครบ");
+ const pnl=side==="CALL"?exit-entry:entry-exit;
+ S.journal.unshift({time:new Date().toISOString(),symbol,side,entry,exit,pnl,notes:$("jNotes").value});
+ localStorage.setItem("options_v58_journal",JSON.stringify(S.journal));
+ renderJournal();
+}
+function renderJournal(){
+ $("journalTable").innerHTML=S.journal.map(x=>`<tr>
+ <td>${esc(new Date(x.time).toLocaleString("th-TH"))}</td>
+ <td>${esc(x.symbol)}</td><td>${esc(x.side)}</td>
+ <td>${fmt(x.entry)}</td><td>${fmt(x.exit)}</td>
+ <td class="${x.pnl>=0?"green":"red"}">${fmt(x.pnl)}</td>
+ <td>${esc(x.notes)}</td></tr>`).join("");
+}
+function exportJournal(){
+ const rows=[["time","symbol","side","entry","exit","pnl","notes"],...S.journal.map(x=>[x.time,x.symbol,x.side,x.entry,x.exit,x.pnl,x.notes])];
+ const csv=rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="options-desk-v58-journal.csv";a.click();URL.revokeObjectURL(a.href);
+}
+(function restore(){
+ const saved=localStorage.getItem("options_v58_worker");
+ if(saved)$("workerUrl").value=saved;
+})();
+init();
 </script>
-</main>
 </body>
 </html>
-
-
-
